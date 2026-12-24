@@ -1,0 +1,18 @@
+{
+  "name": "學粵語 · 日常 × 政企交維",
+  "short_name": "學粵語",
+  "description": "粵語詞彙、九聲六調、情景對話、聽力測驗與間隔重複複習",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf9f6",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

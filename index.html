@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>學粵語</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#f3f5f4; --card:#ffffff; --ink:#182b2d; --sub:#5f6b6d; --faint:#93a0a2;
+    --teal:#0e8f82; --teal-dark:#0b6f66; --teal-soft:#e2f1ee; --teal-line:#c2e0da;
+    --orange:#d97706; --orange-soft:#fdf1df;
+    --line:#e4e9e8; --fav:#eab308; --ok:#16a34a; --bad:#dc2626;
+    --lv1:#16a34a; --lv1-soft:#e8f6ee;
+    --lv2:#d97706; --lv2-soft:#fdf1df;
+    --lv3:#dc2626; --lv3-soft:#fdecec;
+    --sh-sm:0 1px 2px rgba(23,43,45,.05), 0 2px 8px rgba(23,43,45,.04);
+    --sh-md:0 4px 14px rgba(23,43,45,.08);
+    --sh-pop:0 10px 28px rgba(14,143,130,.18);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ===== 頭部 ===== */
+  header{
+    background:linear-gradient(140deg,#0b6f66 0%,#0e8f82 55%,#12a394 100%);
+    color:#fff; padding:30px 20px 22px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  header::after{
+    content:""; position:absolute; inset:auto -10% -60% -10%; height:80%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.08),transparent);
+    pointer-events:none;
+  }
+  header h1{font-size:30px; letter-spacing:6px; font-weight:800;}
+  header h1 .yue{color:#ffd66b;}
+  header p{margin-top:6px; font-size:13px; opacity:.85; letter-spacing:1px;}
+  .hdr-row{margin-top:12px; display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; position:relative; z-index:1;}
+  #voiceStatus{
+    font-size:12px; padding:3px 14px; border-radius:999px;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  }
+  .slow{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; cursor:pointer;
+    padding:3px 14px; border-radius:999px; user-select:none;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  }
+  .slow input{accent-color:#ffd66b; cursor:pointer;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 16px 64px;}
+  /* ===== 儀表盤 ===== */
+  #dash{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:18px 20px; margin-top:-26px; position:relative; z-index:2;
+    box-shadow:var(--sh-md);
+  }
+  .dash-cards{display:flex; gap:10px; flex-wrap:wrap; align-items:stretch;}
+  .dstat{
+    background:var(--bg); border:1px solid var(--line); border-radius:12px;
+    padding:10px 12px; text-align:center; min-width:78px; flex:1;
+  }
+  .dstat b{font-size:22px; color:var(--teal); display:block; font-variant-numeric:tabular-nums; line-height:1.2;}
+  .dstat span{font-size:11px; color:var(--sub);}
+  .dash-cards button{
+    flex:1.6; min-width:170px; border:none; border-radius:12px; padding:10px 16px;
+    background:linear-gradient(135deg,var(--teal),#12a394); color:#fff; font-size:15px;
+    cursor:pointer; font-weight:800; letter-spacing:1px;
+    box-shadow:0 4px 14px rgba(14,143,130,.35); transition:.15s;
+  }
+  .dash-cards button:hover{transform:translateY(-1px); box-shadow:0 6px 20px rgba(14,143,130,.45);}
+  .bar{height:8px; background:#e8eeed; border-radius:999px; margin-top:14px; overflow:hidden;}
+  #barFill{height:100%; background:linear-gradient(90deg,var(--teal),#2dd4bf); width:0%; transition:.4s;}
+  #barTxt{font-size:11px; color:var(--sub); margin-top:6px;}
+  /* ===== 吸頂導航 ===== */
+  .tabs{
+    position:sticky; top:0; z-index:80;
+    display:flex; gap:8px; justify-content:center; margin:18px 0 14px; flex-wrap:wrap;
+    padding:10px 8px; border-radius:16px;
+    background:rgba(243,245,244,.88); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    box-shadow:0 1px 8px rgba(23,43,45,.06);
+  }
+  .tabs button{
+    border:1px solid var(--line); background:#fff; padding:8px 20px; border-radius:999px;
+    cursor:pointer; font-size:14.5px; color:var(--sub); transition:.15s; font-weight:600;
+  }
+  .tabs button:hover{color:var(--teal-dark); border-color:var(--teal-line);}
+  .tabs button.on{
+    background:var(--teal); color:#fff; border-color:var(--teal);
+    box-shadow:0 3px 10px rgba(14,143,130,.32);
+  }
+  /* ===== 工具列（級別＋搜索＋模式）===== */
+  .toolbar{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px;
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:12px 14px; box-shadow:var(--sh-sm);
+  }
+  .lvbar{display:flex; gap:6px; flex-wrap:wrap;}
+  .lvbar button{
+    border:1px solid var(--line); background:var(--bg); padding:5px 14px; border-radius:999px;
+    cursor:pointer; font-size:13px; color:var(--sub); transition:.15s;
+  }
+  .lvbar button:hover{border-color:var(--teal-line); color:var(--teal-dark);}
+  .lvbar button[data-lv="1"].on{background:var(--lv1); border-color:var(--lv1); color:#fff;}
+  .lvbar button[data-lv="2"].on{background:var(--lv2); border-color:var(--lv2); color:#fff;}
+  .lvbar button[data-lv="3"].on{background:var(--lv3); border-color:var(--lv3); color:#fff;}
+  .lvbar button[data-lv="all"].on{background:var(--ink); border-color:var(--ink); color:#fff;}
+  #search{
+    flex:1; min-width:170px; padding:9px 14px; border:1px solid var(--line);
+    border-radius:999px; font-size:13.5px; outline:none; background:var(--bg);
+    font-family:inherit;
+  }
+  #search:focus{border-color:var(--teal); background:#fff;}
+  .mode-toggle{display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:#fff;}
+  .mode-toggle button{border:none; background:#fff; padding:9px 16px; cursor:pointer; font-size:13.5px; color:var(--sub); transition:.15s; font-family:inherit;}
+  .mode-toggle button:hover{color:var(--teal-dark);}
+  .mode-toggle button.on{background:var(--orange); color:#fff;}
+  /* ===== 分類 chips ===== */
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .chips button{
+    border:1px solid var(--line); background:#fff; padding:5px 14px; border-radius:999px;
+    cursor:pointer; font-size:12.5px; color:var(--sub); transition:.15s;
+  }
+  .chips button:hover{color:var(--teal-dark); border-color:var(--teal-line);}
+  .chips button.on{background:var(--teal-soft); color:var(--teal-dark); border-color:var(--teal); font-weight:700;}
+  #count{font-size:12px; color:var(--sub); margin-bottom:14px;}
+  #count b{color:var(--ink);}
+  /* ===== 詞卡 ===== */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:16px 18px 14px; display:flex; flex-direction:column; gap:5px;
+    box-shadow:var(--sh-sm); position:relative; transition:.18s;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:var(--sh-md); border-color:var(--teal-line);}
+  .card .yue{font-size:21px; font-weight:800; cursor:pointer; padding-right:96px; line-height:1.35;}
+  .card .yue:hover{color:var(--teal);}
+  .card .jyut{font-size:12.5px; color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace; letter-spacing:.4px;}
+  .card .man{font-size:13.5px; color:var(--sub); border-top:1px dashed var(--line); padding-top:7px; margin-top:3px;}
+  .card .note{font-size:12px; color:var(--faint);}
+  .card .btns{position:absolute; top:12px; right:12px; display:flex; gap:6px;}
+  .card .btns button{
+    width:32px; height:32px; border-radius:50%; border:1px solid var(--line);
+    background:#fff; cursor:pointer; font-size:14px; line-height:1; transition:.15s;
+  }
+  .card .btns .spk:hover{background:var(--teal-soft); border-color:var(--teal); transform:scale(1.08);}
+  .card .btns .fv.on{color:var(--fav); border-color:var(--fav); background:#fefce8; transform:scale(1.08);}
+  .badges{display:flex; gap:6px; align-items:center; flex-wrap:wrap;}
+  .cat-badge{font-size:10.5px; color:var(--orange); background:var(--orange-soft); padding:2px 10px; border-radius:999px;}
+  .lv-badge{font-size:10.5px; padding:2px 10px; border-radius:999px; font-weight:700;}
+  .lv1 .lv-badge{color:var(--lv1); background:var(--lv1-soft);}
+  .lv2 .lv-badge{color:var(--lv2); background:var(--lv2-soft);}
+  .lv3 .lv-badge{color:var(--lv3); background:var(--lv3-soft);}
+  .empty{text-align:center; color:var(--sub); padding:70px 0; font-size:14px;}
+  /* ===== 聲調頁 ===== */
+  #toneArea{display:none;}
+  .tone-sec{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:22px 24px; margin-bottom:18px; box-shadow:var(--sh-sm);
+  }
+  .tone-sec h3{font-size:16.5px; margin-bottom:6px; color:var(--ink);}
+  .tone-sec .desc{font-size:13px; color:var(--sub); margin-bottom:14px;}
+  table.tone-tbl{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.tone-tbl th{font-size:11.5px; color:var(--faint); border-bottom:2px solid var(--line); padding:6px 8px; text-align:left; letter-spacing:1px;}
+  table.tone-tbl td{border-bottom:1px solid var(--line); padding:9px 8px; vertical-align:middle;}
+  table.tone-tbl tr:last-child td{border-bottom:none;}
+  .pitch{width:40px; height:44px; display:inline-block;}
+  .vt-item{
+    border:1px solid var(--line); border-radius:12px; padding:10px 16px;
+    margin:8px 0; cursor:pointer; background:var(--bg); transition:.15s;
+  }
+  .vt-item:hover{background:var(--teal-soft); border-color:var(--teal); transform:translateX(3px);}
+  .vt-yue{font-size:18px; font-weight:800; margin-right:12px;}
+  .vt-jyut{color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace; font-size:12.5px;}
+  .vt-note{font-size:12.5px; color:var(--sub); margin-top:4px;}
+  .pd-item{
+    border-left:3px solid var(--orange); background:var(--bg); border-radius:0 12px 12px 0;
+    padding:10px 16px; margin:10px 0;
+  }
+  .pd-t{font-weight:800; font-size:14px;}
+  .pd-d{font-size:12.5px; color:var(--sub); margin:3px 0 6px;}
+  .tone-cell{display:flex; gap:10px; flex-wrap:wrap;}
+  .tone-cell .tc{
+    background:var(--teal-soft); border:1px solid var(--teal-line); border-radius:10px;
+    padding:4px 13px; cursor:pointer; font-size:17px; font-weight:700; color:var(--teal-dark);
+    transition:.15s; font-family:inherit;
+  }
+  .tone-cell .tc small{font-size:11px; font-family:Consolas,"Microsoft JhengHei",monospace; font-weight:400; display:block; color:var(--teal);}
+  .tone-cell .tc:hover{background:#cfeae5; transform:translateY(-2px);}
+  .tone-pitch{font-family:Consolas,"Microsoft JhengHei",monospace; color:var(--orange); font-weight:700;}
+  .drill{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .drill button{
+    padding:10px 18px; border-radius:12px; border:2px solid var(--line); background:#fff;
+    cursor:pointer; font-size:18px; font-weight:700; transition:.15s; font-family:inherit;
+  }
+  .drill button:hover{border-color:var(--teal-line);}
+  .drill button.right{border-color:var(--ok); background:var(--lv1-soft); color:var(--ok);}
+  .drill button.wrong{border-color:var(--bad); background:var(--lv3-soft); color:var(--bad);}
+  .drill button:disabled{cursor:default; opacity:.7;}
+  #toneDrillStat{font-size:13px; color:var(--sub); margin:10px 0 4px;}
+  /* ===== 閃卡 ===== */
+  #flash{display:none; flex-direction:column; align-items:center; gap:16px; padding:26px 0;}
+  #flashCard{
+    width:100%; max-width:560px; min-height:240px; background:#fff; border:1px solid var(--teal-line);
+    border-radius:22px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px; cursor:pointer; text-align:center; padding:30px; box-shadow:var(--sh-pop);
+    transition:.2s;
+  }
+  #flashCard:hover{transform:translateY(-2px);}
+  #flashCard .hint{font-size:12px; color:var(--faint); letter-spacing:1px;}
+  #flashCard .big{font-size:30px; font-weight:800; line-height:1.3;}
+  #flashCard .jyut{color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace;}
+  #flashCard .side{font-size:12px; color:#fff; background:var(--teal); padding:2px 14px; border-radius:999px; letter-spacing:2px;}
+  .flash-ctrl{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+  .flash-ctrl button{
+    padding:10px 20px; border-radius:999px; border:1px solid var(--line); background:#fff;
+    cursor:pointer; font-size:13.5px; color:var(--sub); transition:.15s; font-family:inherit;
+  }
+  .flash-ctrl button:hover{color:var(--teal-dark); border-color:var(--teal-line); box-shadow:var(--sh-sm);}
+  .flash-ctrl button.primary{background:var(--teal); color:#fff; border-color:var(--teal);}
+  .flash-ctrl button.primary:hover{box-shadow:0 4px 14px rgba(14,143,130,.35); color:#fff;}
+  .rate-ctrl{display:flex; gap:14px;}
+  .rate-ctrl button{
+    padding:12px 32px; border-radius:14px; font-size:16px; font-weight:800; cursor:pointer;
+    border:2px solid; min-width:160px; transition:.15s; font-family:inherit;
+  }
+  .rate-ctrl .no{border-color:var(--bad); color:var(--bad); background:#fff;}
+  .rate-ctrl .yes{border-color:var(--ok); color:#fff; background:var(--ok); box-shadow:0 4px 14px rgba(22,163,74,.3);}
+  .rate-ctrl .no:hover{background:var(--lv3-soft);}
+  .rate-ctrl .yes:hover{filter:brightness(.94);}
+  #recCtrl{display:none; gap:10px; flex-wrap:wrap; justify-content:center;}
+  #recCtrl button{
+    padding:8px 18px; border-radius:999px; border:1px solid var(--teal);
+    background:var(--teal-soft); color:var(--teal-dark); cursor:pointer; font-size:13px; font-family:inherit;
+  }
+  #fcRec.recording{background:var(--bad); color:#fff; border-color:var(--bad); animation:pulse 1s infinite;}
+  @keyframes pulse{50%{opacity:.6;}}
+  #flashProg{font-size:13px; color:var(--sub);}
+  /* ===== 測驗 ===== */
+  #quizArea{display:none; flex-direction:column; align-items:center; gap:16px; padding:26px 0;}
+  .q-card{
+    width:100%; max-width:560px; background:#fff; border:1px solid var(--line); border-radius:20px;
+    padding:30px; text-align:center; box-shadow:var(--sh-md);
+  }
+  .q-card .qno{font-size:12px; color:var(--faint); letter-spacing:1px;}
+  .q-card .qplay{
+    width:78px; height:78px; border-radius:50%; border:none; background:var(--teal);
+    color:#fff; font-size:30px; cursor:pointer; margin:18px auto 8px; display:block;
+    box-shadow:0 6px 18px rgba(14,143,130,.4); transition:.15s;
+  }
+  .q-card .qplay:hover{transform:scale(1.06);}
+  .q-card .qhint{font-size:13px; color:var(--sub); margin-bottom:18px;}
+  .q-opts{display:grid; gap:10px;}
+  .q-opts button{
+    padding:14px; border-radius:13px; border:2px solid var(--line); background:#fff;
+    font-size:15.5px; cursor:pointer; text-align:left; transition:.15s; font-family:inherit;
+  }
+  .q-opts button:hover{border-color:var(--teal); transform:translateX(3px);}
+  .q-opts button.right{border-color:var(--ok); background:var(--lv1-soft);}
+  .q-opts button.wrong{border-color:var(--bad); background:var(--lv3-soft);}
+  .q-opts button:disabled{cursor:default; transform:none;}
+  .q-result{font-size:15px; margin-top:14px; display:none;}
+  .q-next{
+    margin-top:16px; padding:11px 32px; border-radius:999px; border:none;
+    background:var(--orange); color:#fff; font-size:14px; cursor:pointer; font-family:inherit;
+    box-shadow:0 4px 12px rgba(217,119,6,.35);
+  }
+  .q-next:hover{filter:brightness(.95);}
+  .q-final{font-size:24px; font-weight:800; color:var(--teal-dark); margin:6px 0;}
+  /* ===== 情景對話 ===== */
+  #dialogArea{display:none;}
+  .dlg-tip{font-size:12px; color:var(--sub); margin-bottom:16px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 16px; box-shadow:var(--sh-sm);}
+  .dlg-tip b{color:var(--ink);}
+  .dlg{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:22px 24px; margin-bottom:20px; box-shadow:var(--sh-sm);
+  }
+  .dlg-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px;}
+  .dlg-head h3{font-size:17px;}
+  .dlg .scene{font-size:12px; color:var(--faint); margin-bottom:14px;}
+  .line{display:flex; margin:10px 0;}
+  .line.B{justify-content:flex-end;}
+  .bubble{
+    max-width:84%; padding:10px 15px; border-radius:16px; background:var(--bg); cursor:pointer;
+    transition:.15s; border:1px solid var(--line);
+  }
+  .line.A .bubble{border-bottom-left-radius:5px;}
+  .line.B .bubble{background:var(--teal-soft); border-color:var(--teal-line); border-bottom-right-radius:5px;}
+  .bubble:hover{box-shadow:var(--sh-sm); transform:translateY(-1px);}
+  .bubble .who{font-size:11px; color:var(--faint); margin-bottom:2px;}
+  .bubble .yue{font-size:17px; font-weight:700;}
+  .bubble .jyut{font-size:11px; color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace; margin-top:2px;}
+  .bubble .man{font-size:12px; color:var(--sub); border-top:1px dashed var(--teal-line); margin-top:5px; padding-top:5px;}
+  .dlg-ctrl{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .dlg-ctrl button{
+    padding:6px 15px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; font-size:12px; color:var(--sub); transition:.15s; font-family:inherit;
+  }
+  .dlg-ctrl button:hover{background:var(--teal-soft); color:var(--teal-dark); border-color:var(--teal);}
+  footer{text-align:center; font-size:12px; color:var(--faint); padding:26px 20px;}
+  /* ===== AI 陪練 ===== */
+  #aiArea{display:none;}
+  .ai-tip{
+    background:var(--teal-soft); border:1px dashed var(--teal); border-radius:14px;
+    font-size:12.5px; color:#0b5f56; padding:14px 18px; margin-bottom:16px; line-height:1.75;
+  }
+  .ai-setup{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:18px 20px; margin-bottom:16px; box-shadow:var(--sh-sm);
+  }
+  .ai-setup-row{margin-bottom:12px;}
+  .ai-setup label{display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--sub);}
+  .ai-setup input{
+    padding:10px 13px; border:1px solid var(--line); border-radius:10px; font-size:14px; outline:none;
+    background:var(--bg); font-family:inherit;
+  }
+  .ai-setup input:focus{border-color:var(--teal); background:#fff;}
+  .ai-setup-btns{display:flex; gap:10px;}
+  .ai-setup-btns button{
+    padding:10px 24px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; font-size:14px; font-family:inherit;
+  }
+  .ai-setup-btns button.primary{background:var(--teal); color:#fff; border-color:var(--teal); box-shadow:0 4px 12px rgba(14,143,130,.3);}
+  .ai-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;}
+  .ai-head h3{font-size:16.5px;}
+  .ai-head>div{display:flex; gap:8px;}
+  .ai-mini{
+    padding:6px 15px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; font-size:12px; color:var(--sub); transition:.15s; font-family:inherit;
+  }
+  .ai-mini:hover{background:var(--teal-soft); color:var(--teal-dark); border-color:var(--teal);}
+  #aiChat{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:18px; min-height:260px; max-height:55vh; overflow-y:auto; margin-bottom:12px;
+    box-shadow:var(--sh-sm);
+  }
+  .ai-msg{display:flex; margin:12px 0;}
+  .ai-msg.user{justify-content:flex-end;}
+  .ai-bubble{
+    max-width:86%; padding:11px 15px; border-radius:16px; font-size:14px; white-space:pre-wrap;
+  }
+  .ai-msg.user .ai-bubble{background:var(--teal); color:#fff; border-bottom-right-radius:5px; box-shadow:0 3px 10px rgba(14,143,130,.25);}
+  .ai-msg.bot .ai-bubble{background:var(--bg); border:1px solid var(--line); border-bottom-left-radius:5px;}
+  .ai-msg .who{font-size:11px; color:var(--faint); margin-bottom:2px;}
+  .ai-msg.user .who{text-align:right;}
+  .ai-loading{color:var(--faint); font-size:13px; padding:6px 0;}
+  .ai-quick{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+  .ai-quick button{
+    padding:8px 15px; border-radius:999px; border:1px solid var(--orange);
+    background:var(--orange-soft); color:var(--orange); cursor:pointer; font-size:12.5px; transition:.15s; font-family:inherit;
+  }
+  .ai-quick button:hover{background:var(--orange); color:#fff; box-shadow:0 3px 10px rgba(217,119,6,.3);}
+  .ai-input{display:flex; gap:10px; align-items:flex-end;}
+  .ai-input textarea{
+    flex:1; padding:12px 15px; border:1px solid var(--line); border-radius:14px;
+    font-size:14px; font-family:inherit; resize:vertical; outline:none; background:var(--bg);
+  }
+  .ai-input textarea:focus{border-color:var(--teal); background:#fff;}
+  .ai-input button{
+    padding:12px 26px; border:none; border-radius:14px; background:var(--teal);
+    color:#fff; font-size:14px; cursor:pointer; font-weight:800; font-family:inherit;
+    box-shadow:0 4px 12px rgba(14,143,130,.35); transition:.15s;
+  }
+  .ai-input button:hover{transform:translateY(-1px);}
+  .ai-input button:disabled{background:var(--faint); cursor:default; transform:none; box-shadow:none;}
+  .ai-status{font-size:12px; color:var(--bad); margin-top:8px; min-height:18px;}
+  /* ===== 響應式 ===== */
+  @media (max-width:640px){
+    header{padding:24px 14px 18px;}
+    header h1{font-size:24px; letter-spacing:4px;}
+    #dash{margin-top:-20px; padding:14px;}
+    .dstat{min-width:64px; padding:8px 6px;}
+    .dstat b{font-size:18px;}
+    .dash-cards button{min-width:100%; order:5;}
+    .tabs{gap:6px; padding:8px 6px;}
+    .tabs button{padding:7px 14px; font-size:13.5px;}
+    .toolbar{padding:10px;}
+    .card .yue{font-size:18.5px; padding-right:64px;}
+    .card .btns button{width:28px; height:28px; font-size:12px;}
+    #flashCard .big{font-size:23px;}
+    .rate-ctrl{flex-direction:column; gap:10px; width:100%;}
+    .rate-ctrl button{min-width:0; width:100%;}
+    .q-opts button{font-size:14.5px;}
+    .ai-input{flex-direction:column; align-items:stretch;}
+    .ai-input button{width:100%;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>學<span class="yue">粵語</span></h1>
+  <p>日常生活 · 辦公 · 聲調 · 對話 · 測驗</p>
+  <div class="hdr-row">
+    <span id="voiceStatus">語音檢測中…</span>
+    <label class="slow"><input type="checkbox" id="slowChk">🐢 慢速朗讀</label>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="dash">
+    <div class="dash-cards">
+      <div class="dstat"><b id="stDue">0</b><span>待學・複習</span></div>
+      <div class="dstat"><b id="stLearned">0</b><span>已掌握</span></div>
+      <div class="dstat"><b id="stTotal">0</b><span>總詞彙</span></div>
+      <div class="dstat"><b id="stDone">0</b><span>今日已練</span></div>
+      <div class="dstat"><b id="stStreak">1</b><span>連續日數</span></div>
+      <button id="btnReview">▶ 開始今日複習</button>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div id="barTxt"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="daily" class="on">🏠 日常</button>
+    <button data-tab="work">💼 辦公</button>
+    <button data-tab="tone">🎵 聲調</button>
+    <button data-tab="dialog">💬 對話</button>
+    <button data-tab="ai">🤖 AI</button>
+    <button data-tab="fav">⭐ 收藏</button>
+  </div>
+
+  <div id="toneArea">
+    <div class="tone-sec">
+      <h3>① 九聲六調係咩？（先搞清楚概念）</h3>
+      <div class="desc">粵語有九個「聲」＝<b>六個調</b>＋三個<b>入聲</b>。三個入聲（1、3、6 調嘅短促版，收 -p/-t/-k 尾）調值同 1、3、6 一樣，所以日常講「六調」就夠。粵拼後面嗰個數字（例如 si1、si4）就係調號——同一個音節，調唔同就係唔同字，聽唔明粵語，八成係分唔清調。</div>
+    </div>
+
+    <div class="tone-sec">
+      <h3>② 用普通話做橋（遷移對照）</h3>
+      <div class="desc">你已經識普通話，六個調入面有四個可以「借」普通話嘅語感嚟學。調 5 同 6 普通話冇，要靠多聽重新建立。</div>
+      <table class="tone-tbl" id="toneBridge"></table>
+    </div>
+
+    <div class="tone-sec">
+      <h3>③ 六聲例字表（對住走勢圖聽）</h3>
+      <div class="desc">每行中間嗰支橙色箭嘴係<b>調值走勢圖</b>：越高代表音越高，箭嘴方向就係你把聲要行嘅方向。㩒例字聽發音，同時諗住支箭嘴。</div>
+      <table class="tone-tbl" id="toneTBL"></table>
+      <div class="dlg-ctrl" style="margin-top:12px">
+        <button id="btnSiSeries">▶ 詩・史・試・時・市・事 順序連讀</button>
+        <button id="btnFuSeries">▶ 夫・苦・富・扶・婦・父 順序連讀</button>
+      </div>
+    </div>
+
+    <div class="tone-sec">
+      <h3>④ 最易撈亂嘅調對（2選1 快練）</h3>
+      <div class="desc">聽辨訓練嘅科學方法：由最易混淆嘅「最小對比」練起。㩒一組開始，聽到邊個字就㩒邊個，6 題一輪。練到一組全對先去下一組。</div>
+      <div class="drill" id="tonePairs" style="margin-bottom:10px"></div>
+      <div id="toneDrillStat"></div>
+      <div class="drill" id="toneDrill"></div>
+      <div class="dlg-ctrl" style="margin-top:14px">
+        <button id="btnDrillReplay">🔊 重聽</button>
+        <button id="btnDrillRestart">🔄 再嚟一輪</button>
+      </div>
+    </div>
+
+    <div class="tone-sec">
+      <h3>⑤ 調辨練習（升級打怪：3選1 → 6選1）</h3>
+      <div class="desc">調對練熟之後，逐步加難：中級 3 個字入面揀，高級成組 6 個字入面揀。都係 6 題一輪，全對先算過關。</div>
+      <div class="drill" id="toneLevels" style="margin-bottom:10px"></div>
+    </div>
+
+    <div class="tone-sec">
+      <h3>⑥ 入聲（-p / -t / -k）</h3>
+      <div class="desc">粵語保留咗古漢語嘅入聲，普通話已經冇咗（古入聲字散進四聲）。收尾動作：-p 雙唇合埋（十）、-t 舌尖抵牙（一）、-k 喉頭收住（六），發音<b>短促有力，一吓收埋</b>。對住鏡㩒嚟聽，個嘴形做埋更易學。</div>
+      <div class="tone-cell">
+        <span class="tc" data-s="一">一<small>jat1 (-t)</small></span>
+        <span class="tc" data-s="七">七<small>cat1 (-t)</small></span>
+        <span class="tc" data-s="八">八<small>baat3 (-t)</small></span>
+        <span class="tc" data-s="熱">熱<small>jit6 (-t)</small></span>
+        <span class="tc" data-s="六">六<small>luk6 (-k)</small></span>
+        <span class="tc" data-s="白">白<small>baak6 (-k)</small></span>
+        <span class="tc" data-s="食">食<small>sik6 (-k)</small></span>
+        <span class="tc" data-s="十">十<small>sap6 (-p)</small></span>
+        <span class="tc" data-s="盒">盒<small>hap6 (-p)</small></span>
+        <span class="tc" data-s="吸">吸<small>kap1 (-p)</small></span>
+      </div>
+    </div>
+
+    <div class="tone-sec">
+      <h3>⑦ 口語變調（詞尾變調，聽慣先識）</h3>
+      <div class="desc">日常講嘢嗰陣，好多詞嘅<b>最後一個字</b>會唔照本調讀，變咗高平（1）或高升（2），冇規則可推，要整個詞咁記——好似英文重音咁。最經典嘅對比：<b>「牛奶」個「奶」變 naai1，但「奶茶」個「奶」讀返本調 naai5</b>。㩒啲詞聽，感受下「變咗」同「冇變」嘅分別。</div>
+      <div id="varToneList"></div>
+    </div>
+
+    <div class="tone-sec">
+      <h3>⑧ 粵拼速覽（睇得明啲數字後面嘅嘢）</h3>
+      <div class="desc">聲母 19 個，㩒聽下發音。同普通話拼音最大嘅分別睇下面幾條。</div>
+      <div class="tone-cell" id="initList" style="margin-bottom:12px"></div>
+      <div id="pinyinDiff"></div>
+    </div>
+  </div>
+
+  <div id="mainArea">
+    <div class="toolbar">
+      <div class="lvbar" id="lvbar">
+        <button data-lv="1" class="on">🟢 初級</button>
+        <button data-lv="2">🟠 中級</button>
+        <button data-lv="3">🔴 高級</button>
+        <button data-lv="all">全部</button>
+      </div>
+      <input id="search" type="search" placeholder="搜索：粤文 / 粤拼 / 普通話，如「幾多錢」「gwai3」">
+      <div class="mode-toggle">
+        <button id="mBrowse" class="on">瀏覽</button>
+        <button id="mFlash">閃卡複習</button>
+        <button id="mQuiz">聽力測驗</button>
+      </div>
+    </div>
+
+    <div id="browseArea">
+      <div class="chips" id="chips"></div>
+      <div id="count"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div id="quizArea">
+      <div class="q-card" id="qCard"></div>
+    </div>
+
+    <div id="flash">
+      <div id="flashProg"></div>
+      <div id="flashCard" title="點擊翻面">
+        <span class="side" id="fcSide">普通話</span>
+        <div class="big" id="fcBig"></div>
+        <div class="jyut" id="fcJyut"></div>
+        <div class="hint" id="fcHint">先喺心度諗粵語點講，再點擊卡片睇答案</div>
+      </div>
+      <div class="rate-ctrl" id="rateCtrl" style="display:none">
+        <button class="no" id="fcNo">🔁 唔識（再嚟）</button>
+        <button class="yes" id="fcYes">✅ 識得</button>
+      </div>
+      <div class="flash-ctrl" id="flashCtrl">
+        <button id="fcPrev">◀ 上一張</button>
+        <button class="primary" id="fcFlip">翻轉 🙈</button>
+        <button id="fcNext">下一張 ▶</button>
+        <button id="fcShuffle">🔀 洗牌</button>
+        <button id="fcSpeak">🔊 讀一次</button>
+        <button id="fcRec">🎤 錄音跟讀</button>
+      </div>
+      <div id="recCtrl">
+        <button id="rcOrig">▶ 原音</button>
+        <button id="rcMine">▶ 我嘅錄音</button>
+        <button id="rcAgain">🔄 再錄一次</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dialogArea">
+    <div class="dlg-tip">共 <b id="dlgCount"></b> 段對話　·　點擊任何一句即可聽粵語發音，逐句跟讀效果最好</div>
+    <div id="dlgList"></div>
+  </div>
+
+  <div id="aiArea">
+    <div class="ai-tip">接入 OpenAI 協議兼容嘅大模型，做你嘅一對一粵語陪練。<b>預設用智譜 glm-4-flash——免費模型，唔使付費</b>（同湛盧同廠嘅 GLM 系列；想更強可以自己改 glm-4.6 等收費型號）。註冊 open.bigmodel.cn 創建 Key 就得。<b>設定只存本機</b>（localStorage），請求由你部瀏覽器直接發去你填嘅服務，唔經任何第三方。DeepSeek、Kimi 或公司內部 AI 網關都支援。</div>
+    <div class="ai-setup" id="aiSetup">
+      <div class="ai-setup-row"><label>API 地址（已預填智譜）<input id="aiUrl" placeholder="https://open.bigmodel.cn/api/paas/v4"></label></div>
+      <div class="ai-setup-row"><label>API Key（到 open.bigmodel.cn 註冊即有，免費模型唔扣錢）<input id="aiKey" type="password" placeholder="貼上你嘅 Key（唯一要填嘅嘢）"></label></div>
+      <div class="ai-setup-row"><label>模型名稱（預設免費版；想更強改 glm-4.6）<input id="aiModel" placeholder="glm-4-flash"></label></div>
+      <div class="ai-setup-btns">
+        <button id="aiSave" class="primary">保存設定</button>
+        <button id="aiHide">收起設定</button>
+      </div>
+    </div>
+    <div class="ai-head">
+      <h3>🤖 AI 粵語陪練</h3>
+      <div>
+        <button id="aiSettingsBtn" class="ai-mini">⚙️ 設定</button>
+        <button id="aiClearBtn" class="ai-mini">🗑️ 清空對話</button>
+      </div>
+    </div>
+    <div id="aiChat"></div>
+    <div class="ai-quick" id="aiQuick">
+      <button data-q="幫我將下面嘅普通話翻譯成地道粵語，畀粤文、粤拼同普通話對照：我想問下個項目進度係點？">粵譯：問項目進度</button>
+      <button data-q="我啱啱講咗一句粵語：「我聽日同你約咗上午」，請糾正我嘅粵語並解釋。">糾正我嘅粵語</button>
+      <button data-q="考我五條日常買菜講價嘅粵語，等我答完先畀答案。">考我日常用語</button>
+      <button data-q="考我五條政企通信運維場景嘅粵語（割接、報障、交維等），等我答完先畀答案。">考我通信術語</button>
+      <button data-q="扮演一個報障嘅政企客戶同我傾，全程用粵語，等我練應對。">模擬客戶對話</button>
+    </div>
+    <div class="ai-input">
+      <textarea id="aiInput" rows="2" placeholder="用普通話或者粵語打字都得…（Enter 發送，Shift+Enter 換行）"></textarea>
+      <button id="aiSend">發送</button>
+    </div>
+    <div class="ai-status" id="aiStatus"></div>
+  </div>
+</div>
+
+<footer>學習進度離線保存於瀏覽器 localStorage · 建議用 Chrome / Edge 開啟以獲得最佳粵語語音效果</footer>
+
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const grid=$("#grid"), chipsBox=$("#chips"), countEl=$("#count");
+let curTab="daily", curCat="all", curLv=1, kw="", mode="browse";
+const DAY=86400000, NOW=()=>Date.now();
+const LV_TXT={1:"初",2:"中",3:"高"};
+
+/* ---------- SRS 間隔重複 ---------- */
+const BOX_DAYS=[0,1,3,7,15,30];
+let srs={};      try{srs=JSON.parse(localStorage.getItem("yue-srs")||"{}")}catch(e){srs={}}
+let streak={days:0,last:null}; try{streak=JSON.parse(localStorage.getItem("yue-streak")||'{"days":0,"last":null}')}catch(e){streak={days:0,last:null}}
+let todayCnt={date:null,count:0}; try{todayCnt=JSON.parse(localStorage.getItem("yue-today")||'{"date":null,"count":0}')}catch(e){todayCnt={date:null,count:0}}
+const saveSrs=()=>localStorage.setItem("yue-srs",JSON.stringify(srs));
+const saveStreak=()=>localStorage.setItem("yue-streak",JSON.stringify(streak));
+const saveToday=()=>localStorage.setItem("yue-today",JSON.stringify(todayCnt));
+const keyOf=it=>it.cat.id+"|"+it.y;
+const isDue=it=>{const s=srs[keyOf(it)]; return !s || s.due<=NOW();};
+
+function touchStreak(){
+  const d=new Date(); const today=d.toISOString().slice(0,10);
+  if(streak.last===today) return;
+  const y=new Date(NOW()-DAY).toISOString().slice(0,10);
+  streak.days = streak.last===y ? streak.days+1 : 1;
+  streak.last=today; saveStreak();
+}
+function touchToday(){
+  const d=new Date(); const today=d.toISOString().slice(0,10);
+  if(todayCnt.date!==today){todayCnt={date:today,count:0};}
+  todayCnt.count++; saveToday();
+}
+function markCard(it,knew){
+  const k=keyOf(it); const s=srs[k]||{box:0,due:0,seen:0,ok:0};
+  s.seen++;
+  if(knew){ s.ok++; s.box=Math.min(5,s.box+1); s.due=NOW()+BOX_DAYS[s.box]*DAY; }
+  else{ s.box=0; s.due=NOW(); }
+  srs[k]=s; saveSrs(); touchStreak(); touchToday(); renderDashboard();
+}
+function allWords(){
+  const all=[]; DATA.forEach(c=>c.items.forEach(it=>all.push({...it,cat:c}))); return all;
+}
+function renderDashboard(){
+  const all=allWords(); const total=all.length;
+  const learned=Object.values(srs).filter(s=>s.box>=1).length;
+  const dueN=all.filter(isDue).length;
+  const d=new Date(); const today=d.toISOString().slice(0,10);
+  const done=(todayCnt.date===today)?todayCnt.count:0;
+  $("#stDue").textContent=dueN;
+  $("#stLearned").textContent=learned;
+  $("#stTotal").textContent=total;
+  $("#stDone").textContent=done;
+  $("#stStreak").textContent=streak.days;
+  const pct=total?Math.round(learned/total*100):0;
+  $("#barFill").style.width=pct+"%";
+  $("#barTxt").textContent=`掌握進度 ${learned} / ${total}（${pct}%）　·　識得嘅詞會按 1→3→7→15→30 日間隔排期複習`;
+}
+
+/* ---------- 收藏 ---------- */
+let favs=[]; try{favs=JSON.parse(localStorage.getItem("yue-favs")||"[]");}catch(e){favs=[];}
+const saveFavs=()=>localStorage.setItem("yue-favs",JSON.stringify(favs));
+
+/* ---------- 詞彙過濾與渲染 ---------- */
+function allItems(){
+  let list=[];
+  DATA.forEach(c=>{
+    if(curTab==="fav"){ c.items.forEach(it=>{ if(favs.includes(c.id+"|"+it.y)) list.push({...it,cat:c}); }); }
+    else if(c.tab===curTab) c.items.forEach(it=>list.push({...it,cat:c}));
+  });
+  return list;
+}
+function filtered(){
+  let items=allItems();
+  if(curCat!=="all") items=items.filter(it=>it.cat.id===curCat);
+  if(curLv!=="all") items=items.filter(it=>it.lv===curLv);
+  if(kw){
+    const k=kw.toLowerCase();
+    items=items.filter(it=>it.y.toLowerCase().includes(k)||it.j.toLowerCase().includes(k)||it.m.toLowerCase().includes(k)||(it.n||"").toLowerCase().includes(k));
+  }
+  return items;
+}
+function renderChips(){
+  const cats=DATA.filter(c=>curTab==="fav" ? c.items.some(it=>favs.includes(c.id+"|"+it.y)) : c.tab===curTab);
+  chipsBox.innerHTML="";
+  const mk=(id,label)=>{
+    const b=document.createElement("button");
+    b.textContent=label; b.className=id===curCat?"on":"";
+    b.onclick=()=>{curCat=id; renderChips(); renderGrid();};
+    chipsBox.appendChild(b);
+  };
+  mk("all","全部");
+  cats.forEach(c=>mk(c.id,c.name));
+  if(curCat!=="all" && !cats.some(c=>c.id===curCat)){curCat="all";renderChips();}
+}
+function renderGrid(){
+  const items=filtered();
+  const scope=allItems();
+  const lvCount=[0,0,0];
+  scope.forEach(it=>lvCount[it.lv-1]++);
+  const lvNames=["初級","中級","高級"];
+  const lvLabel=curLv==="all"?
+    `初 ${lvCount[0]} · 中 ${lvCount[1]} · 高 ${lvCount[2]}`:
+    `${lvNames[curLv-1]} ${lvCount[curLv-1]} 條`;
+  countEl.innerHTML=`共 <b>${items.length}</b> 條（${lvLabel}）　·　點擊粵語字句即可發音`;
+  grid.innerHTML="";
+  if(!items.length){
+    grid.innerHTML=`<div class="empty">搵唔到相關內容，換個級別或關鍵詞試吓啦～</div>`;
+    return;
+  }
+  items.forEach(it=>{
+    const idx=favs.indexOf(it.cat.id+"|"+it.y);
+    const card=document.createElement("div");
+    card.className="card lv"+it.lv;
+    card.innerHTML=`
+      <div class="btns">
+        <button class="spk" title="發音">🔊</button>
+        <button class="fv${idx>=0?" on":""}" title="收藏">⭐</button>
+      </div>
+      <div class="badges">
+        <span class="cat-badge">${it.cat.name}</span>
+        <span class="lv-badge">${LV_TXT[it.lv]}級</span>
+      </div>
+      <div class="yue">${it.y}</div>
+      <div class="jyut">${it.j}</div>
+      <div class="man">普通話：${it.m}</div>
+      ${it.n?`<div class="note">💡 ${it.n}</div>`:""}`;
+    const speakIt=e=>{e.stopPropagation(); speak(it.y);};
+    card.querySelector(".yue").onclick=speakIt;
+    card.querySelector(".spk").onclick=speakIt;
+    card.querySelector(".fv").onclick=e=>{
+      e.stopPropagation();
+      const key=it.cat.id+"|"+it.y, i=favs.indexOf(key);
+      if(i>=0) favs.splice(i,1); else favs.push(key);
+      saveFavs(); renderGrid(); renderChips();
+    };
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- 語音 ---------- */
+let yueVoice=null;
+function detectVoice(){
+  const vs=speechSynthesis.getVoices();
+  yueVoice = vs.find(v=>/zh[-_]HK/i.test(v.lang)) || vs.find(v=>/yue|canton/i.test(v.name)) || null;
+  const st=$("#voiceStatus");
+  if(yueVoice){st.textContent="✓ 粵語語音："+yueVoice.name;}
+  else{st.textContent="⚠ 未檢測到粵語語音，將以普通話朗讀";}
+}
+if("speechSynthesis" in window){
+  speechSynthesis.onvoiceschanged=detectVoice;
+  setTimeout(detectVoice,300);
+}else{$("#voiceStatus").textContent="✖ 此瀏覽器不支援語音合成";}
+function speak(text,rateOverride){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="zh-HK";
+  u.rate = (rateOverride!==undefined) ? rateOverride : ($("#slowChk").checked ? 0.6 : 0.85);
+  if(yueVoice) u.voice=yueVoice;
+  speechSynthesis.speak(u);
+}
+function speakQueue(texts){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  texts.forEach(t=>{
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang="zh-HK"; u.rate=$("#slowChk").checked ? 0.6 : 0.85;
+    if(yueVoice) u.voice=yueVoice;
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---------- 聲調頁 ---------- */
+const TONE_INFO=[
+ {no:1,name:"陰平",pitch:[5,5],val:"55 高平",pth:"≈普通話一聲（媽 mā）",feel:"高而平",ex:[["詩","si1"],["三","saam1"],["音","jam1"]]},
+ {no:2,name:"陰上",pitch:[3,5],val:"35 高升",pth:"≈普通話二聲（麻 má）",feel:"由中升高",ex:[["史","si2"],["洗","sai2"],["好","hou2"]]},
+ {no:3,name:"陰去",pitch:[3,3],val:"33 中平",pth:"冇全等，似放鬆嘅一聲",feel:"中平，比 1 低啲",ex:[["試","si3"],["掃","sou3"],["做","zou6"]]},
+ {no:4,name:"陽平",pitch:[2,1],val:"21 低降",pth:"≈普通話四聲，但起點低、冇咁重",feel:"低降",ex:[["時","si4"],["頭","tau4"],["行","hong4"]]},
+ {no:5,name:"陽上",pitch:[1,3],val:"13 低升",pth:"普通話冇，要全新學",feel:"由低微升",ex:[["市","si5"],["老","lou5"],["我","ngo5"]]},
+ {no:6,name:"陽去",pitch:[2,2],val:"22 低平",pth:"接近普通話輕聲嘅音高",feel:"低而平",ex:[["事","si6"],["袋","doi6"],["係","hai6"]]}
+];
+const SI_CHARS=["詩","史","試","時","市","事"];
+const FU_CHARS=["夫","苦","富","扶","婦","父"];
+const TONE_PAIRS=[
+ {label:"調1 vs 調3（詩／試）",pool:["詩","試"]},
+ {label:"調2 vs 調5（史／市）",pool:["史","市"]},
+ {label:"調4 vs 調6（時／事）",pool:["時","事"]},
+ {label:"調3 vs 調6（試／事）",pool:["試","事"]}
+];
+const VAR_TONES=[
+ {y:"牛奶",j:"ngau4 naai1",m:"「奶」由本調 naai5 變咗高平 naai1"},
+ {y:"奶茶",j:"naai5 caa4",m:"「奶」讀返本調 naai5——同「牛奶」對比住聽！"},
+ {y:"雞蛋",j:"gai1 daan2",m:"「蛋」由本調 daan6 變咗高升 daan2"},
+ {y:"魚蛋",j:"jyu4 daan2",m:"街頭小吃必備，「蛋」同樣變 daan2"},
+ {y:"豆腐",j:"dau6 fu2",m:"「腐」由本調 fu6 變咗高升 fu2"},
+ {y:"圍棋",j:"wai4 kei2",m:"「棋」由本調 kei4 變咗高升 kei2"},
+ {y:"今日",j:"gam1 jat1",m:"「日」由本調 jat6 變咗高平 jat1"},
+ {y:"今晚",j:"gam1 maan1",m:"「晚」由本調 maan5 變咗高平 maan1"},
+ {y:"媽媽／爸爸／哥哥",j:"maa1 maa1 / baa1 baa1 / go1 go1",m:"重疊稱謂傳統上全讀高平"}
+];
+const PIN_INITIALS=[
+ ["b","爸","baa3"],["p","拍","paak3"],["m","媽","maa1"],["f","花","faa1"],
+ ["d","打","daa2"],["t","踢","tek3"],["n","你","nei5"],["l","啦","laa1"],
+ ["g","家","gaa1"],["k","卡","kaa1"],["ng","我","ngo5"],["h","哈","haa1"],
+ ["z","姐","ze2"],["c","叉","caa1"],["s","沙","saa1"],
+ ["gw","瓜","gwaa1"],["kw","誇","kwaa1"],["w","話","waa6"],["j","一","jat1"]
+];
+const PIN_DIFF=[
+ {t:"j = 普通話嘅 y",d:"jat1 讀「ya」；粵拼冇 y 聲母",ex:[["一","jat1"],["也","jaa5"]]},
+ {t:"z / c / s 唔係 zh / ch / sh",d:"粵語冇捲舌音，c 要送氣",ex:[["姐","ze2"],["叉","caa1"],["沙","saa1"]]},
+ {t:"gw / kw 圓唇音",d:"普通話冇，個嘴攏圓先發 g / k",ex:[["廣","gwong2"],["誇","kwaa1"]]},
+ {t:"ng 可以做聲母",d:"我 ngo5 個 ng 鼻音開頭，普通話冇",ex:[["我","ngo5"],["鵝","ngo4"]]},
+ {t:"-m 韻尾",d:"雙唇合埋收音，普通話冇",ex:[["三","saam1"],["心","sam1"]]},
+ {t:"aa 長短有分別",d:"長 aa 同短 a 係兩個音，聽下對比",ex:[["街","gaai1"],["雞","gai1"]]},
+ {t:"yu 韻母",d:"嘴唇攏圓，普通話冇呢個音",ex:[["書","syu1"],["薯","syu4"]]}
+];
+function pitchSVG(p){
+  const y=d=>44-d*7.5;
+  return `<svg class="pitch" viewBox="0 0 40 44"><line x1="9" y1="${y(p[0])}" x2="31" y2="${y(p[1])}" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+}
+function toneChar(c,j){return `<span class="tc" data-s="${c}">${c}<small>${j}</small></span>`;}
+function bindTC(){
+  document.querySelectorAll("#toneArea .tc").forEach(el=>{
+    if(el.dataset.bound) return;
+    el.dataset.bound="1";
+    el.onclick=()=>speak(el.dataset.s,.6);
+  });
+}
+function initTone(){
+  if($("#tonePairs").dataset.done){ bindTC(); return; }
+  $("#tonePairs").dataset.done="1";
+  $("#toneBridge").innerHTML=`<tr><th>調</th><th>走勢</th><th>普通話橋（借語感）</th><th>例字（點讀）</th></tr>`+
+    TONE_INFO.map(t=>`<tr><td><b>${t.no}</b> ${t.name}</td><td style="text-align:center">${pitchSVG(t.pitch)}<br><small class="tone-pitch">${t.val}</small></td><td>${t.pth}</td><td><div class="tone-cell">${t.ex.map(e=>toneChar(e[0],e[1])).join("")}</div></td></tr>`).join("");
+  $("#toneTBL").innerHTML=`<tr><th>調號</th><th>走勢圖</th><th>調值</th><th>感覺</th><th>例字（點讀）</th></tr>`+
+    TONE_INFO.map(t=>`<tr><td><b>${t.no}</b></td><td style="text-align:center">${pitchSVG(t.pitch)}</td><td class="tone-pitch">${t.val}</td><td>${t.feel}</td><td><div class="tone-cell">${t.ex.map(e=>toneChar(e[0],e[1])).join("")}</div></td></tr>`).join("");
+  bindTC();
+  $("#btnSiSeries").onclick=()=>speakQueue(SI_CHARS);
+  $("#btnFuSeries").onclick=()=>speakQueue(FU_CHARS);
+  const pairsBox=$("#tonePairs");
+  TONE_PAIRS.forEach(p=>{
+    const b=document.createElement("button");
+    b.textContent=p.label;
+    b.onclick=()=>drillGo(p.pool,2);
+    pairsBox.appendChild(b);
+  });
+  const lvBox=$("#toneLevels");
+  [["中級：3 選 1（si 組隨機 3 字）",SI_CHARS,3],["高級：6 選 1（si 組）",SI_CHARS,6],["高級：6 選 1（fu 組）",FU_CHARS,6]].forEach(cfg=>{
+    const b=document.createElement("button");
+    b.textContent=cfg[0];
+    b.onclick=()=>drillGo(cfg[1],cfg[2]);
+    lvBox.appendChild(b);
+  });
+  $("#varToneList").innerHTML=VAR_TONES.map(v=>
+    `<div class="vt-item" data-w="${v.y.split("／")[0]}"><span class="vt-yue">${v.y}</span><span class="vt-jyut">${v.j}</span><div class="vt-note">${v.m}</div></div>`).join("");
+  document.querySelectorAll("#varToneList .vt-item").forEach(el=>{
+    el.onclick=()=>speak(el.dataset.w,.75);
+  });
+  $("#initList").innerHTML=PIN_INITIALS.map(p=>
+    `<span class="tc" data-s="${p[1]}">${p[0]}<small>${p[1]} ${p[2]}</small></span>`).join("");
+  $("#pinyinDiff").innerHTML=PIN_DIFF.map(d=>
+    `<div class="pd-item"><div class="pd-t">${d.t}</div><div class="pd-d">${d.d}</div><div class="tone-cell">${d.ex.map(e=>toneChar(e[0],e[1])).join("")}</div></div>`).join("");
+  bindTC();
+  drillGo(["詩","試"],2);
+}
+let dr={from:[],pick:2,curPool:[],cur:"",q:0,score:0,total:6,answered:false};
+function drillGo(from,pick){
+  dr={from:from,pick:pick,curPool:[],cur:"",q:0,score:0,total:6,answered:false};
+  drillNextQ();
+}
+function drillNextQ(){
+  if(dr.q>=dr.total){
+    $("#toneDrillStat").innerHTML=`完成！得分 <b style="color:var(--teal)">${dr.score} / ${dr.total}</b>${dr.score===dr.total?"　🎉 全對，可以升級打怪！":"　錯咗嘅調返去上便個表對住走勢圖聽多次"}`;
+    $("#toneDrill").innerHTML="";
+    return;
+  }
+  dr.curPool = dr.pick>=dr.from.length ? dr.from.slice() : shuffle(dr.from.slice()).slice(0,dr.pick);
+  dr.cur = dr.curPool[Math.floor(Math.random()*dr.curPool.length)];
+  dr.answered=false;
+  $("#toneDrillStat").textContent=`第 ${dr.q+1} / ${dr.total} 題　·　聽清楚個調，揀返係邊個字`;
+  const box=$("#toneDrill"); box.innerHTML="";
+  dr.curPool.forEach(ch=>{
+    const b=document.createElement("button");
+    b.textContent=ch;
+    b.onclick=()=>{
+      if(dr.answered) return;
+      dr.answered=true;
+      if(ch===dr.cur){ b.classList.add("right"); dr.score++; }
+      else{ b.classList.add("wrong"); [...box.children].find(x=>x.textContent===dr.cur).classList.add("right"); }
+      [...box.children].forEach(x=>x.disabled=true);
+      setTimeout(()=>{dr.q++; drillNextQ();},900);
+    };
+    box.appendChild(b);
+  });
+  setTimeout(()=>speak(dr.cur,.55),300);
+}
+$("#btnDrillReplay").onclick=()=>{ if(dr.cur) speak(dr.cur,.55); };
+$("#btnDrillRestart").onclick=()=>drillGo(dr.from,dr.pick);
+
+/* ---------- 情景對話 ---------- */
+function renderDialogs(){
+  $("#dlgCount").textContent=DIALOGS.length;
+  const box=$("#dlgList");
+  if(box.dataset.done) return;
+  DIALOGS.forEach(d=>{
+    const sec=document.createElement("div");
+    sec.className="dlg lv"+d.lv;
+    sec.innerHTML=`
+      <div class="dlg-head"><h3>${d.title}</h3><span class="lv-badge">${LV_TXT[d.lv]}級</span></div>
+      <div class="scene">場景：${d.scene}　·　${d.speakers.A}（左）× ${d.speakers.B}（右）</div>`;
+    d.lines.forEach(ln=>{
+      const row=document.createElement("div");
+      row.className="line "+ln.r;
+      const b=document.createElement("div");
+      b.className="bubble";
+      b.innerHTML=`
+        <div class="who">${d.speakers[ln.r]}</div>
+        <div class="yue">${ln.y}</div>
+        <div class="jyut">${ln.j}</div>
+        <div class="man">${ln.m}</div>`;
+      b.onclick=()=>speak(ln.y);
+      row.appendChild(b);
+      sec.appendChild(row);
+    });
+    const ctrl=document.createElement("div");
+    ctrl.className="dlg-ctrl";
+    const btnAll=document.createElement("button");
+    btnAll.textContent="▶ 成段順序讀";
+    btnAll.onclick=()=>playDialog(d);
+    ctrl.appendChild(btnAll);
+    sec.appendChild(ctrl);
+    box.appendChild(sec);
+  });
+  box.dataset.done="1";
+}
+function playDialog(d){
+  speechSynthesis.cancel();
+  d.lines.forEach(ln=>{
+    const u=new SpeechSynthesisUtterance(ln.y);
+    u.lang="zh-HK"; u.rate=$("#slowChk").checked ? 0.6 : 0.85;
+    if(yueVoice) u.voice=yueVoice;
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---------- 閃卡（間隔重複） ---------- */
+let fDeck=[], fIdx=0, fFlip=false, fRated=false;
+function startFlash(){
+  const items=filtered();
+  const due=items.filter(isDue), later=items.filter(it=>!isDue(it));
+  shuffle(due); shuffle(later);
+  fDeck=due.concat(later); fIdx=0; fFlip=false; fRated=false;
+  if(!fDeck.length){alert("當前範圍冇詞條，請調整級別、分類或搜索。");return;}
+  renderFlash();
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a;}
+function renderFlash(){
+  const it=fDeck[fIdx];
+  fRated=false;
+  $("#fcSide").textContent=fFlip?"粵語":"普通話";
+  $("#fcBig").textContent=fFlip?it.y:it.m;
+  $("#fcBig").style.color=fFlip?"var(--teal)":"var(--ink)";
+  $("#fcJyut").textContent=fFlip?it.j:"";
+  $("#fcHint").textContent=fFlip?("💡 "+(it.n||it.m)+"　·　自己評分：識唔識？"):"先喺心度諗粵語點講，再點擊卡片睇答案";
+  $("#rateCtrl").style.display=fFlip?"flex":"none";
+  $("#flashProg").textContent=`${fIdx+1} / ${fDeck.length}　·　${it.cat.name}（${LV_TXT[it.lv]}級）${isDue(it)?"　·　⏰ 到期複習":"　·　提前溫習"}`;
+  if(fFlip) speak(it.y);
+}
+function fcNext(){ fIdx=(fIdx+1)%fDeck.length; fFlip=false; stopRecUI(); renderFlash(); }
+$("#flashCard").onclick=()=>{fFlip=!fFlip; renderFlash();};
+$("#fcFlip").onclick=()=>{fFlip=!fFlip; renderFlash();};
+$("#fcPrev").onclick=()=>{fIdx=(fIdx-1+fDeck.length)%fDeck.length; fFlip=false; stopRecUI(); renderFlash();};
+$("#fcNext").onclick=fcNext;
+$("#fcShuffle").onclick=()=>{shuffle(fDeck); fIdx=0; fFlip=false; renderFlash();};
+$("#fcSpeak").onclick=()=>{const it=fDeck[fIdx]; speak(it.y);};
+$("#fcYes").onclick=()=>{
+  if(fRated) return; fRated=true;
+  markCard(fDeck[fIdx],true); fcNext();
+};
+$("#fcNo").onclick=()=>{
+  if(fRated) return; fRated=true;
+  const it=fDeck[fIdx];
+  markCard(it,false);
+  fDeck.push(it);      /* 回爐：今日遲啲再見 */
+  fcNext();
+};
+
+/* ---------- 跟讀錄音 ---------- */
+let rec=null, recStream=null, recChunks=[], recUrl=null, recTimer=null;
+async function toggleRecord(){
+  const it=fDeck[fIdx]; if(!it) return;
+  const btn=$("#fcRec");
+  if(rec && rec.state==="recording"){ clearTimeout(recTimer); rec.stop(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){
+    alert("此環境唔支援麥克風錄音。\n\n雙擊打開檔案（file://）時瀏覽器會禁用麥克風，需要透過 http/localhost 或 https 打開先得。其餘功能唔受影響。");
+    return;
+  }
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[]; if(recUrl){URL.revokeObjectURL(recUrl); recUrl=null;}
+    rec=new MediaRecorder(recStream);
+    rec.ondataavailable=e=>recChunks.push(e.data);
+    rec.onstop=()=>{
+      recStream.getTracks().forEach(t=>t.stop());
+      recUrl=URL.createObjectURL(new Blob(recChunks,{type:"audio/webm"}));
+      btn.classList.remove("recording"); btn.textContent="🎤 錄音跟讀";
+      $("#recCtrl").style.display="flex";
+    };
+    rec.start();
+    btn.classList.add("recording"); btn.textContent="⏹ 停止錄音（最長8秒）";
+    $("#recCtrl").style.display="none";
+    recTimer=setTimeout(()=>{ if(rec&&rec.state==="recording") rec.stop(); },8000);
+  }catch(err){
+    alert("麥克風權限不可用："+(err&&err.message||err));
+  }
+}
+function stopRecUI(){
+  if(rec && rec.state==="recording"){ clearTimeout(recTimer); rec.stop(); }
+  $("#recCtrl").style.display="none";
+}
+$("#fcRec").onclick=toggleRecord;
+$("#rcOrig").onclick=()=>{const it=fDeck[fIdx]; if(it) speak(it.y);};
+$("#rcMine").onclick=()=>{
+  if(!recUrl) return;
+  const a=new Audio(recUrl); a.play();
+};
+$("#rcAgain").onclick=toggleRecord;
+
+/* ---------- 聽力測驗 ---------- */
+let qDeck=[], qIdx=0, qScore=0, qPool=[], qAnswered=false;
+function startQuiz(){
+  qPool=filtered();
+  if(qPool.length<4){alert("當前範圍詞條太少（至少4條），請調整級別或分類。");return;}
+  qDeck=shuffle(qPool.slice()).slice(0,10);
+  qIdx=0; qScore=0; renderQuizQ();
+}
+function renderQuizQ(){
+  const card=$("#qCard"); qAnswered=false;
+  const it=qDeck[qIdx];
+  const pool=qPool.filter(x=>x.y!==it.y);
+  const sameCat=pool.filter(x=>x.cat.id===it.cat.id);
+  let distract=shuffle(sameCat.slice()).slice(0,3);
+  if(distract.length<3) distract=distract.concat(shuffle(pool.filter(x=>!distract.includes(x))).slice(0,3-distract.length));
+  const opts=shuffle([it,...distract]);
+  card.innerHTML=`
+    <div class="qno">第 ${qIdx+1} / ${qDeck.length} 題　·　${it.cat.name}（${LV_TXT[it.lv]}級）</div>
+    <button class="qplay">🔊</button>
+    <div class="qhint">聽發音，揀返啱嘅普通話意思（可重播）</div>
+    <div class="q-opts">
+      ${opts.map((o,i)=>`<button data-i="${i}" data-key="${o.cat.id}|${o.y}">${o.m}</button>`).join("")}
+    </div>
+    <div class="q-result" id="qResult"></div>
+    <button class="q-next" id="qNext" style="display:none">下一題 ▶</button>`;
+  card.querySelector(".qplay").onclick=()=>speak(it.y);
+  setTimeout(()=>speak(it.y),400);
+  card.querySelectorAll(".q-opts button").forEach(b=>{
+    b.onclick=()=>{
+      if(qAnswered) return; qAnswered=true;
+      const right=it.cat.id+"|"+it.y;
+      const ok=b.dataset.key===right;
+      if(ok){ b.classList.add("right"); qScore++; }
+      else{ b.classList.add("wrong"); card.querySelector(`[data-key="${right}"]`).classList.add("right"); }
+      card.querySelectorAll(".q-opts button").forEach(x=>x.disabled=true);
+      markCard(it,ok);
+      const r=$("#qResult"); r.style.display="block";
+      r.innerHTML= ok
+        ? `✅ 啱晒！<b style="color:var(--teal)">${it.y}</b>（${it.j}）`
+        : `❌ 應該係：<b style="color:var(--teal)">${it.y}</b>（${it.j}）= ${it.m}`;
+      const nb=$("#qNext"); nb.style.display="inline-block";
+      nb.onclick=()=>{ qIdx++; if(qIdx>=qDeck.length) renderQuizFinal(); else renderQuizQ(); };
+    };
+  });
+}
+function renderQuizFinal(){
+  const card=$("#qCard");
+  const pct=Math.round(qScore/qDeck.length*100);
+  card.innerHTML=`
+    <div class="qno">測驗完成</div>
+    <div class="q-final">${qScore} / ${qDeck.length}</div>
+    <div style="margin:10px 0;color:var(--sub);font-size:14px">
+      ${pct===100?"滿分！聽力開始上軌道 🎉":pct>=70?"唔錯！錯咗嘅詞已自動排入複習":"錯咗嘅詞已自動排入今日複習，加油！"}
+    </div>
+    <button class="q-next" id="qAgain">🔄 再測一輪</button>`;
+  $("#qAgain").onclick=startQuiz;
+}
+
+/* ---------- 模式切換 ---------- */
+function setMode(m){
+  mode=m;
+  $("#mBrowse").className=m==="browse"?"on":"";
+  $("#mFlash").className=m==="flash"?"on":"";
+  $("#mQuiz").className=m==="quiz"?"on":"";
+  $("#browseArea").style.display=m==="browse"?"block":"none";
+  $("#flash").style.display=m==="flash"?"flex":"none";
+  $("#quizArea").style.display=m==="quiz"?"flex":"none";
+  if(m==="flash") startFlash();
+  if(m==="quiz") startQuiz();
+}
+$("#mBrowse").onclick=()=>setMode("browse");
+$("#mFlash").onclick=()=>setMode("flash");
+$("#mQuiz").onclick=()=>setMode("quiz");
+
+/* ---------- 今日複習入口 ---------- */
+$("#btnReview").onclick=()=>{
+  const all=allWords();
+  const due=shuffle(all.filter(isDue)).slice(0,30);
+  if(!due.length){alert("今日冇到期詞，全部複習完晒！可以先去「聲調」或者做「聽力測驗」。");return;}
+  curTab="daily"; curCat="all";
+  document.querySelectorAll("#tabs button").forEach(x=>x.className="");
+  document.querySelector('#tabs button[data-tab="daily"]').className="on";
+  $("#mainArea").style.display="block";
+  $("#toneArea").style.display="none";
+  $("#dialogArea").style.display="none";
+  document.querySelector(".lvbar").style.display="flex";
+  document.querySelector(".toolbar").style.display="flex";
+  setMode("flash");
+  fDeck=due; fIdx=0; fFlip=false; fRated=false;
+  renderFlash();
+};
+
+/* ---------- 頁籤 ---------- */
+$("#tabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-tab]"); if(!b) return;
+  curTab=b.dataset.tab; curCat="all";
+  document.querySelectorAll("#tabs button").forEach(x=>x.className="");
+  b.className="on";
+  const special = curTab==="dialog"||curTab==="tone"||curTab==="ai";
+  $("#mainArea").style.display = special?"none":"block";
+  $("#toneArea").style.display = curTab==="tone"?"block":"none";
+  $("#dialogArea").style.display = curTab==="dialog"?"block":"none";
+  $("#aiArea").style.display = curTab==="ai"?"block":"none";
+  document.querySelector(".lvbar").style.display = special?"none":"flex";
+  document.querySelector(".toolbar").style.display = special?"none":"flex";
+  if(special){
+    if(mode!=="browse") setMode("browse");
+    if(curTab==="tone") initTone();
+    if(curTab==="dialog") renderDialogs();
+    if(curTab==="ai") initAi();
+  }
+  renderChips(); renderGrid(); renderDashboard();
+});
+
+/* ---------- 級別 ---------- */
+$("#lvbar").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-lv]"); if(!b) return;
+  curLv=b.dataset.lv==="all"?"all":Number(b.dataset.lv);
+  document.querySelectorAll("#lvbar button").forEach(x=>x.className="");
+  b.className="on";
+  renderGrid();
+});
+
+$("#search").addEventListener("input",e=>{ kw=e.target.value.trim(); renderGrid(); });
+
+/* ---------- AI 陪練 ---------- */
+const AI_SYSTEM_PROMPT = "你係一位資深粵語（廣東話）老師，專幫普通話母語者學粵語。規則：1) 用繁體中文回覆；2) 涉及粵語發音時附粵拼 Jyutping；3) 糾正用戶粵語錯誤時，先指出錯處，再畀正確講法（粤文＋粤拼＋普通話對照）；4) 解釋淺白，例句貼近廣東生活同政企通信運維（裝機、報障、割接、交維、客戶溝通）場景；5) 用戶打普通話嗰陣，答返地道粵語講法；6) 用戶想練嘅時候，扮演對手角色（例如報障客戶）同佢傾。";
+let aiCfg={url:"",key:"",model:""};
+try{aiCfg=JSON.parse(localStorage.getItem("yue-ai")||'{"url":"","key":"","model":""}')}catch(e){aiCfg={url:"",key:"",model:""}}
+let aiMsgs=[];
+try{aiMsgs=JSON.parse(localStorage.getItem("yue-aichat")||"[]")}catch(e){aiMsgs=[]}
+const saveAiCfg=()=>localStorage.setItem("yue-ai",JSON.stringify(aiCfg));
+const saveAiMsgs=()=>localStorage.setItem("yue-aichat",JSON.stringify(aiMsgs.slice(-60)));
+
+const AI_DEFAULT_URL="https://open.bigmodel.cn/api/paas/v4";
+const AI_DEFAULT_MODEL="glm-4-flash";
+function aiFillForm(){
+  $("#aiUrl").value=aiCfg.url||AI_DEFAULT_URL;
+  $("#aiKey").value=aiCfg.key||"";
+  $("#aiModel").value=aiCfg.model||AI_DEFAULT_MODEL;
+}
+function renderAiChat(){
+  const box=$("#aiChat");
+  box.innerHTML="";
+  if(!aiMsgs.length){
+    box.innerHTML=`<div class="ai-loading">仲未有對話。填好設定之後，可以直接㩒下面嘅快捷指令開始練習。</div>`;
+    return;
+  }
+  aiMsgs.forEach(m=>{
+    const row=document.createElement("div");
+    row.className="ai-msg "+(m.role==="user"?"user":"bot");
+    row.innerHTML=`<div style="display:flex;flex-direction:column;max-width:86%">
+      <div class="who">${m.role==="user"?"我":"AI 老師"}</div>
+      <div class="ai-bubble"></div>
+    </div>`;
+    row.querySelector(".ai-bubble").textContent=m.content;
+    box.appendChild(row);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+$("#aiSettingsBtn").onclick=()=>{$("#aiSetup").style.display="block"; aiFillForm();};
+$("#aiHide").onclick=()=>{$("#aiSetup").style.display="none";};
+$("#aiSave").onclick=()=>{
+  aiCfg.url=$("#aiUrl").value.trim().replace(/\/+$/,"");
+  aiCfg.key=$("#aiKey").value.trim();
+  aiCfg.model=$("#aiModel").value.trim();
+  saveAiCfg();
+  $("#aiSetup").style.display="none";
+  $("#aiStatus").textContent="";
+  if(!aiCfg.url||!aiCfg.key||!aiCfg.model){
+    $("#aiStatus").textContent="⚠ 未填齊 API 地址、Key 同模型名，AI 陪練未啟用。";
+  }
+};
+$("#aiClearBtn").onclick=()=>{
+  aiMsgs=[]; saveAiMsgs(); renderAiChat();
+};
+
+async function aiSend(text){
+  text=(text||"").trim();
+  if(!text) return;
+  if(!aiCfg.url||!aiCfg.key||!aiCfg.model){
+    $("#aiSetup").style.display="block"; aiFillForm();
+    $("#aiStatus").textContent="⚠ 請先填好 API 地址、API Key 同模型名稱。";
+    return;
+  }
+  $("#aiStatus").textContent="";
+  aiMsgs.push({role:"user",content:text});
+  saveAiMsgs(); renderAiChat();
+  const btn=$("#aiSend"); btn.disabled=true; btn.textContent="諗緊…";
+  const box=$("#aiChat");
+  const loadRow=document.createElement("div");
+  loadRow.className="ai-msg bot";
+  loadRow.innerHTML=`<div class="ai-loading">AI 老師打緊字…</div>`;
+  box.appendChild(loadRow); box.scrollTop=box.scrollHeight;
+  try{
+    const res=await fetch(aiCfg.url+"/chat/completions",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+aiCfg.key
+      },
+      body:JSON.stringify({
+        model:aiCfg.model,
+        messages:[{role:"system",content:AI_SYSTEM_PROMPT},...aiMsgs.slice(-40)],
+        temperature:0.6
+      })
+    });
+    if(!res.ok){
+      const t=await res.text().catch(()=> "");
+      throw new Error(`HTTP ${res.status}${t?"："+t.slice(0,120):""}`);
+    }
+    const data=await res.json();
+    const reply=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"(空回覆)";
+    aiMsgs.push({role:"assistant",content:reply});
+    saveAiMsgs(); renderAiChat();
+  }catch(err){
+    loadRow.remove();
+    const msg=String(err&&err.message||err);
+    if(/Failed to fetch|NetworkError|load failed/i.test(msg)){
+      $("#aiStatus").textContent="✖ 連接失敗：檢查 API 地址是否啱、網絡是否通。若地址正確但仍失敗，多數係該服務不允許瀏覽器直連（CORS），請換支援瀏覽器直連嘅服務或自建代理。";
+    }else if(/HTTP 401|403/.test(msg)){
+      $("#aiStatus").textContent="✖ API Key 無效或無權限："+msg;
+    }else{
+      $("#aiStatus").textContent="✖ 出錯："+msg;
+    }
+  }finally{
+    btn.disabled=false; btn.textContent="發送";
+  }
+}
+$("#aiSend").onclick=()=>{
+  const t=$("#aiInput").value;
+  $("#aiInput").value="";
+  aiSend(t);
+};
+$("#aiInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    const t=$("#aiInput").value;
+    $("#aiInput").value="";
+    aiSend(t);
+  }
+});
+$("#aiQuick").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-q]"); if(!b) return;
+  aiSend(b.dataset.q);
+});
+function initAi(){
+  aiFillForm();
+  if(aiCfg.url&&aiCfg.key&&aiCfg.model){$("#aiSetup").style.display="none";}
+  else{$("#aiSetup").style.display="block";}
+  renderAiChat();
+}
+
+/* ---------- PWA ---------- */
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+/* ---------- 初始化 ---------- */
+initTone();
+renderDashboard();
+renderChips();
+renderGrid();
+</script>
+</body>
+</html>
