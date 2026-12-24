@@ -155,6 +155,54 @@
   .lv2 .lv-badge{color:var(--lv2); background:var(--lv2-soft);}
   .lv3 .lv-badge{color:var(--lv3); background:var(--lv3-soft);}
   .empty{text-align:center; color:var(--sub); padding:70px 0; font-size:14px;}
+  /* 例句 */
+  .ex-box{
+    background:var(--teal-soft); border-left:3px solid var(--teal); border-radius:0 10px 10px 0;
+    padding:7px 12px; margin-top:8px; cursor:pointer; transition:.15s;
+  }
+  .ex-box:hover{background:#d0ebe7;}
+  .ex-box .ex-yue{font-size:14px; font-weight:700; color:var(--ink);}
+  .ex-box .ex-jyut{font-size:11px; color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace; margin-top:1px;}
+  .ex-box .ex-man{font-size:11.5px; color:var(--sub); margin-top:2px;}
+  .ex-box .ex-tag{font-size:10px; color:var(--faint); letter-spacing:1px;}
+  #fcEx{
+    display:none; background:var(--teal-soft); border-radius:12px; padding:10px 16px;
+    cursor:pointer; text-align:left; max-width:92%;
+  }
+  #fcEx .ex-yue{font-size:16px; font-weight:700;}
+  #fcEx .ex-jyut{font-size:11px; color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace;}
+  #fcEx .ex-man{font-size:12px; color:var(--sub); margin-top:2px;}
+  /* 載入更多 */
+  #loadMore{display:flex; justify-content:center; margin:18px 0 0;}
+  #loadMore button{
+    padding:11px 30px; border-radius:999px; border:1px solid var(--teal-line);
+    background:#fff; color:var(--teal-dark); cursor:pointer; font-size:14px; font-family:inherit;
+    box-shadow:var(--sh-sm); transition:.15s;
+  }
+  #loadMore button:hover{background:var(--teal-soft);}
+  /* 導出導入 */
+  .dash-io{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .dash-io button{
+    padding:6px 16px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; font-size:12px; color:var(--sub); font-family:inherit; transition:.15s;
+  }
+  .dash-io button:hover{color:var(--teal-dark); border-color:var(--teal); background:var(--teal-soft);}
+  /* 聽寫 */
+  #dictArea{display:none; flex-direction:column; align-items:center; gap:16px; padding:26px 0;}
+  .dict-input{
+    width:100%; padding:13px 16px; border:2px solid var(--line); border-radius:13px;
+    font-size:17px; font-family:inherit; outline:none; text-align:center; background:var(--bg);
+  }
+  .dict-input:focus{border-color:var(--teal); background:#fff;}
+  .dict-ctrl{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap;}
+  .dict-ctrl button{
+    padding:11px 28px; border-radius:999px; border:none; cursor:pointer; font-size:15px;
+    font-weight:700; font-family:inherit; transition:.15s;
+  }
+  .dict-ctrl .dict-submit{background:var(--teal); color:#fff; box-shadow:0 4px 12px rgba(14,143,130,.35);}
+  .dict-ctrl .dict-skip{background:#fff; color:var(--sub); border:1px solid var(--line);}
+  .dict-ctrl .dict-submit:hover{filter:brightness(.95);}
+  .dict-ctrl .dict-skip:hover{color:var(--teal-dark); border-color:var(--teal-line);}
   /* ===== 聲調頁 ===== */
   #toneArea{display:none;}
   .tone-sec{
@@ -411,6 +459,11 @@
     </div>
     <div class="bar"><div id="barFill"></div></div>
     <div id="barTxt"></div>
+    <div class="dash-io">
+      <button id="btnExport">⬆ 導出進度（備份）</button>
+      <button id="btnImport">⬇ 導入進度（恢復）</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
   </div>
 
   <div class="tabs" id="tabs">
@@ -506,6 +559,7 @@
         <button id="mBrowse" class="on">瀏覽</button>
         <button id="mFlash">閃卡複習</button>
         <button id="mQuiz">聽力測驗</button>
+        <button id="mDict">聽寫</button>
       </div>
     </div>
 
@@ -513,10 +567,15 @@
       <div class="chips" id="chips"></div>
       <div id="count"></div>
       <div class="grid" id="grid"></div>
+      <div id="loadMore"></div>
     </div>
 
     <div id="quizArea">
       <div class="q-card" id="qCard"></div>
+    </div>
+
+    <div id="dictArea">
+      <div class="q-card" id="dictCard"></div>
     </div>
 
     <div id="flash">
@@ -525,6 +584,7 @@
         <span class="side" id="fcSide">普通話</span>
         <div class="big" id="fcBig"></div>
         <div class="jyut" id="fcJyut"></div>
+        <div id="fcEx"></div>
         <div class="hint" id="fcHint">先喺心度諗粵語點講，再點擊卡片睇答案</div>
       </div>
       <div class="rate-ctrl" id="rateCtrl" style="display:none">
@@ -607,16 +667,20 @@ const saveStreak=()=>localStorage.setItem("yue-streak",JSON.stringify(streak));
 const saveToday=()=>localStorage.setItem("yue-today",JSON.stringify(todayCnt));
 const keyOf=it=>it.cat.id+"|"+it.y;
 const isDue=it=>{const s=srs[keyOf(it)]; return !s || s.due<=NOW();};
+function localDate(off){
+  const d=new Date(NOW()+(off||0)*DAY);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
 
 function touchStreak(){
-  const d=new Date(); const today=d.toISOString().slice(0,10);
+  const today=localDate();
   if(streak.last===today) return;
-  const y=new Date(NOW()-DAY).toISOString().slice(0,10);
+  const y=localDate(-1);
   streak.days = streak.last===y ? streak.days+1 : 1;
   streak.last=today; saveStreak();
 }
 function touchToday(){
-  const d=new Date(); const today=d.toISOString().slice(0,10);
+  const today=localDate();
   if(todayCnt.date!==today){todayCnt={date:today,count:0};}
   todayCnt.count++; saveToday();
 }
@@ -634,7 +698,7 @@ function renderDashboard(){
   const all=allWords(); const total=all.length;
   const learned=Object.values(srs).filter(s=>s.box>=1).length;
   const dueN=all.filter(isDue).length;
-  const d=new Date(); const today=d.toISOString().slice(0,10);
+  const today=localDate();
   const done=(todayCnt.date===today)?todayCnt.count:0;
   $("#stDue").textContent=dueN;
   $("#stLearned").textContent=learned;
@@ -682,8 +746,11 @@ function renderChips(){
   cats.forEach(c=>mk(c.id,c.name));
   if(curCat!=="all" && !cats.some(c=>c.id===curCat)){curCat="all";renderChips();}
 }
+const PAGE_SIZE=60;
+let gridItems=[], gridShown=0;
+function getEx(it){ return (typeof EXAMPLES!=="undefined") ? EXAMPLES[it.cat.id+"|"+it.y] : null; }
 function renderGrid(){
-  const items=filtered();
+  gridItems=filtered();
   const scope=allItems();
   const lvCount=[0,0,0];
   scope.forEach(it=>lvCount[it.lv-1]++);
@@ -691,14 +758,27 @@ function renderGrid(){
   const lvLabel=curLv==="all"?
     `初 ${lvCount[0]} · 中 ${lvCount[1]} · 高 ${lvCount[2]}`:
     `${lvNames[curLv-1]} ${lvCount[curLv-1]} 條`;
-  countEl.innerHTML=`共 <b>${items.length}</b> 條（${lvLabel}）　·　點擊粵語字句即可發音`;
+  const exN=gridItems.filter(it=>getEx(it)).length;
+  countEl.innerHTML=`共 <b>${gridItems.length}</b> 條（${lvLabel}）${exN?`　·　含例句 ${exN} 條`:""}　·　點擊粵語字句即可發音`;
   grid.innerHTML="";
-  if(!items.length){
-    grid.innerHTML=`<div class="empty">搵唔到相關內容，換個級別或關鍵詞試吓啦～</div>`;
-    return;
+  gridShown=0;
+  renderGridPage();
+}
+function renderGridPage(){
+  const box=$("#loadMore"); box.innerHTML="";
+  const from=gridShown, to=Math.min(gridShown+PAGE_SIZE, gridItems.length);
+  for(let i=from;i<to;i++) appendCard(gridItems[i]);
+  gridShown=to;
+  if(gridShown<gridItems.length){
+    const b=document.createElement("button");
+    b.textContent=`載入更多（仲有 ${gridItems.length-gridShown} 張）`;
+    b.onclick=renderGridPage;
+    box.appendChild(b);
   }
-  items.forEach(it=>{
+}
+function appendCard(it){
     const idx=favs.indexOf(it.cat.id+"|"+it.y);
+    const ex=getEx(it);
     const card=document.createElement("div");
     card.className="card lv"+it.lv;
     card.innerHTML=`
@@ -713,10 +793,20 @@ function renderGrid(){
       <div class="yue">${it.y}</div>
       <div class="jyut">${it.j}</div>
       <div class="man">普通話：${it.m}</div>
-      ${it.n?`<div class="note">💡 ${it.n}</div>`:""}`;
+      ${it.n?`<div class="note">💡 ${it.n}</div>`:""}
+      ${ex?`<div class="ex-box" title="點擊讀例句">
+        <div class="ex-tag">例句</div>
+        <div class="ex-yue">${ex.y}</div>
+        <div class="ex-jyut">${ex.j}</div>
+        <div class="ex-man">${ex.m}</div>
+      </div>`:""}`;
     const speakIt=e=>{e.stopPropagation(); speak(it.y);};
     card.querySelector(".yue").onclick=speakIt;
     card.querySelector(".spk").onclick=speakIt;
+    if(ex){
+      const exBox=card.querySelector(".ex-box");
+      exBox.onclick=e=>{e.stopPropagation(); speak(ex.y);};
+    }
     card.querySelector(".fv").onclick=e=>{
       e.stopPropagation();
       const key=it.cat.id+"|"+it.y, i=favs.indexOf(key);
@@ -724,7 +814,6 @@ function renderGrid(){
       saveFavs(); renderGrid(); renderChips();
     };
     grid.appendChild(card);
-  });
 }
 
 /* ---------- 語音 ---------- */
@@ -950,6 +1039,16 @@ function renderFlash(){
   $("#fcBig").textContent=fFlip?it.y:it.m;
   $("#fcBig").style.color=fFlip?"var(--teal)":"var(--ink)";
   $("#fcJyut").textContent=fFlip?it.j:"";
+  const ex=fFlip?getEx(it):null;
+  const exBox=$("#fcEx");
+  if(ex){
+    exBox.style.display="block";
+    exBox.innerHTML=`<div class="ex-tag">例句（點擊讀）</div><div class="ex-yue">${ex.y}</div><div class="ex-jyut">${ex.j}</div><div class="ex-man">${ex.m}</div>`;
+    exBox.onclick=e=>{e.stopPropagation(); speak(ex.y);};
+  }else{
+    exBox.style.display="none";
+    exBox.innerHTML="";
+  }
   $("#fcHint").textContent=fFlip?("💡 "+(it.n||it.m)+"　·　自己評分：識唔識？"):"先喺心度諗粵語點講，再點擊卡片睇答案";
   $("#rateCtrl").style.display=fFlip?"flex":"none";
   $("#flashProg").textContent=`${fIdx+1} / ${fDeck.length}　·　${it.cat.name}（${LV_TXT[it.lv]}級）${isDue(it)?"　·　⏰ 到期複習":"　·　提前溫習"}`;
@@ -1079,15 +1178,152 @@ function setMode(m){
   $("#mBrowse").className=m==="browse"?"on":"";
   $("#mFlash").className=m==="flash"?"on":"";
   $("#mQuiz").className=m==="quiz"?"on":"";
+  $("#mDict").className=m==="dict"?"on":"";
   $("#browseArea").style.display=m==="browse"?"block":"none";
   $("#flash").style.display=m==="flash"?"flex":"none";
   $("#quizArea").style.display=m==="quiz"?"flex":"none";
+  $("#dictArea").style.display=m==="dict"?"flex":"none";
   if(m==="flash") startFlash();
   if(m==="quiz") startQuiz();
+  if(m==="dict") startDict();
 }
 $("#mBrowse").onclick=()=>setMode("browse");
 $("#mFlash").onclick=()=>setMode("flash");
 $("#mQuiz").onclick=()=>setMode("quiz");
+$("#mDict").onclick=()=>setMode("dict");
+
+/* ---------- 聽寫模式（聽音打粤文） ---------- */
+let dDeck=[], dIdx=0, dScore=0, dAnswered=false, dWrong=[];
+function normText(s){
+  return String(s||"").replace(/[\s？！?!,，。.、·~～「」『』（）()；;：:＿_\-—–]/g,"").toLowerCase();
+}
+function startDict(){
+  const pool=filtered().filter(it=>!/／|、/.test(it.y));
+  if(pool.length<4){alert("當前範圍可聽寫嘅詞條太少，請調整級別或分類。");return;}
+  dDeck=shuffle(pool.slice()).slice(0,10);
+  dIdx=0; dScore=0; dAnswered=false; dWrong=[];
+  renderDictQ();
+}
+function renderDictQ(){
+  const card=$("#dictCard"); dAnswered=false;
+  const it=dDeck[dIdx];
+  const ex=getEx(it);
+  card.innerHTML=`
+    <div class="qno">第 ${dIdx+1} / ${dDeck.length} 題　·　${it.cat.name}（${LV_TXT[it.lv]}級）</div>
+    <button class="qplay">🔊</button>
+    <div class="qhint">聽發音，打出粵語原文（唔使理標點，可重播）</div>
+    <input class="dict-input" id="dictInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="喺度打粵語…">
+    <div class="dict-ctrl">
+      <button class="dict-submit" id="dictSubmit">提交</button>
+      <button class="dict-skip" id="dictSkip">跳過</button>
+    </div>
+    <div class="q-result" id="dictResult"></div>
+    <button class="q-next" id="dictNext" style="display:none">下一題 ▶</button>`;
+  card.querySelector(".qplay").onclick=()=>speak(it.y);
+  setTimeout(()=>speak(it.y),400);
+  setTimeout(()=>{const inp=$("#dictInput"); if(inp) inp.focus();},600);
+  const inp=card.querySelector("#dictInput");
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){
+      e.preventDefault();
+      if(dAnswered){ nextDict(); }
+      else checkDict();
+    }
+  });
+  card.querySelector("#dictSubmit").onclick=()=>{ if(!dAnswered) checkDict(); };
+  card.querySelector("#dictSkip").onclick=()=>{ if(!dAnswered) resolveDict(false, true); };
+  card.querySelector("#dictNext").onclick=nextDict;
+}
+function checkDict(){
+  const v=$("#dictInput").value;
+  if(!v.trim()){ $("#dictInput").focus(); return; }
+  resolveDict(normText(v)===normText(dDeck[dIdx].y), false);
+}
+function resolveDict(ok, skipped){
+  const it=dDeck[dIdx]; dAnswered=true;
+  markCard(it, ok);
+  if(ok){ dScore++; }
+  else{ dWrong.push(it); }
+  const ex=getEx(it);
+  const r=$("#dictResult"); r.style.display="block";
+  r.innerHTML= skipped
+    ? `⏭ 正確答案：<b style="color:var(--teal)">${it.y}</b>（${it.j}）= ${it.m}`
+    : ok
+      ? `✅ 全對！<b style="color:var(--teal)">${it.y}</b>（${it.j}）`
+      : `❌ 應該係：<b style="color:var(--teal)">${it.y}</b>（${it.j}）= ${it.m}`;
+  if(ex){ r.innerHTML+=`<div style="margin-top:6px;font-size:13px;color:var(--sub)">例句：${ex.y}</div>`; }
+  const inp=$("#dictInput"); if(inp) inp.disabled=true;
+  $("#dictSubmit").style.display="none";
+  $("#dictSkip").style.display="none";
+  const nb=$("#dictNext"); nb.style.display="inline-block";
+  nb.textContent=(dIdx+1>=dDeck.length)?"睇成績 ▶":"下一題 ▶";
+}
+function nextDict(){
+  dIdx++;
+  if(dIdx>=dDeck.length) renderDictFinal();
+  else renderDictQ();
+}
+function renderDictFinal(){
+  const card=$("#dictCard");
+  const pct=Math.round(dScore/dDeck.length*100);
+  card.innerHTML=`
+    <div class="qno">聽寫完成</div>
+    <div class="q-final">${dScore} / ${dDeck.length}</div>
+    <div style="margin:8px 0;color:var(--sub);font-size:14px">
+      ${pct===100?"全對！粤文拼寫都過關 🎉":pct>=70?"唔錯！錯咗嘅已排入複習":"錯咗嘅詞已自動排入今日複習，聽多啲！"}
+    </div>
+    ${dWrong.length?`<div style="text-align:left;background:var(--bg);border-radius:12px;padding:12px 16px;margin:10px 0">
+      <div style="font-size:12px;color:var(--faint);margin-bottom:6px">錯題重溫：</div>
+      ${dWrong.map(w=>`<div style="font-size:14px;margin:4px 0"><b>${w.y}</b>（${w.j}）＝ ${w.m}</div>`).join("")}
+    </div>`:""}
+    <button class="q-next" id="dAgain">🔄 再聽寫一輪</button>`;
+  $("#dAgain").onclick=startDict;
+}
+
+/* ---------- 進度導出／導入 ---------- */
+function reloadProgress(){
+  try{srs=JSON.parse(localStorage.getItem("yue-srs")||"{}")}catch(e){srs={}}
+  try{streak=JSON.parse(localStorage.getItem("yue-streak")||'{"days":0,"last":null}')}catch(e){streak={days:0,last:null}}
+  try{todayCnt=JSON.parse(localStorage.getItem("yue-today")||'{"date":null,"count":0}')}catch(e){todayCnt={date:null,count:0}}
+  try{favs=JSON.parse(localStorage.getItem("yue-favs")||"[]")}catch(e){favs=[]}
+}
+$("#btnExport").onclick=()=>{
+  const data={
+    app:"yue-learn", version:1, exportedAt:new Date().toISOString(),
+    srs:srs, streak:streak, today:todayCnt, favs:favs
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,"0");
+  a.download=`yue-progress-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+  a.href=url; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+$("#btnImport").onclick=()=>$("#importFile").click();
+$("#importFile").addEventListener("change",e=>{
+  const f=e.target.files[0]; e.target.value="";
+  if(!f) return;
+  const reader=new FileReader();
+  reader.onerror=()=>alert("讀取文件失敗");
+  reader.onload=()=>{
+    try{
+      const d=JSON.parse(reader.result);
+      if(!d || typeof d!=="object" || !("srs" in d)) throw new Error("唔係有效嘅進度備份文件");
+      localStorage.setItem("yue-srs",JSON.stringify(d.srs));
+      if(d.streak) localStorage.setItem("yue-streak",JSON.stringify(d.streak));
+      if(d.today) localStorage.setItem("yue-today",JSON.stringify(d.today));
+      if(d.favs) localStorage.setItem("yue-favs",JSON.stringify(d.favs));
+      reloadProgress();
+      renderDashboard(); renderChips(); renderGrid();
+      alert("導入成功！學習進度已恢復。");
+    }catch(err){
+      alert("導入失敗："+(err&&err.message||err));
+    }
+  };
+  reader.readAsText(f,"utf-8");
+});
 
 /* ---------- 今日複習入口 ---------- */
 $("#btnReview").onclick=()=>{
