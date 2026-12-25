@@ -756,9 +756,9 @@
   </div>
 
   <div id="aiArea">
-    <div class="ai-tip">接入 OpenAI 協議兼容嘅大模型，做你嘅一對一粵語陪練。<b>預設 DeepSeek——實測支援瀏覽器直連</b>（到 platform.deepseek.com 註冊即送體驗額度，之後費用極低）。⚠ 智譜 GLM 雖有免費模型，但佢哋嘅 API 唔允許瀏覽器跨域直連（CORS），喺網頁度用唔到，想用可以自行架代理。<b>設定只存本機</b>（localStorage），請求由你部瀏覽器直接發去你填嘅服務，唔經任何第三方。其他支援瀏覽器直連嘅兼容服務（或公司內部 AI 網關）都得。</div>
+    <div class="ai-tip">接入 OpenAI 協議兼容嘅大模型，做你嘅一對一粵語陪練。<b>預設 DeepSeek——實測支援瀏覽器直連</b>（到 platform.deepseek.com 註冊即送體驗額度，之後費用極低）。💡 <b>零費用方案</b>：喺電腦雙擊 ai-bridge.bat 開住個轉發橋，地址填 <b>http://localhost:8743</b>、模型填 <b>glm-4-flash</b>、Key 用智譜嘅，就免費用智譜免費模型（限開橋嗰部電腦）。⚠ 智譜 API 唔允許瀏覽器跨域直連，所以要么經本機橋，要么用 DeepSeek。<b>設定只存本機</b>（localStorage），請求直接發去你填嘅服務，唔經任何第三方。</div>
     <div class="ai-setup" id="aiSetup">
-      <div class="ai-setup-row"><label>API 地址（預設 DeepSeek）<input id="aiUrl" placeholder="https://api.deepseek.com"></label></div>
+      <div class="ai-setup-row"><label>API 地址（預設 DeepSeek；本機免費方案填 http://localhost:8743）<input id="aiUrl" placeholder="https://api.deepseek.com"></label></div>
       <div class="ai-setup-row"><label>API Key（到 platform.deepseek.com 註冊創建，新戶有贈送額度）<input id="aiKey" type="password" placeholder="貼上你嘅 Key（唯一要填嘅嘢）"></label></div>
       <div class="ai-setup-row"><label>模型名稱（deepseek-chat；深度思考用 deepseek-reasoner）<input id="aiModel" placeholder="deepseek-chat"></label></div>
       <div class="ai-setup-btns">
