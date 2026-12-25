@@ -203,6 +203,27 @@
   .dict-ctrl .dict-skip{background:#fff; color:var(--sub); border:1px solid var(--line);}
   .dict-ctrl .dict-submit:hover{filter:brightness(.95);}
   .dict-ctrl .dict-skip:hover{color:var(--teal-dark); border-color:var(--teal-line);}
+  /* 音效/動效 */
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .shake{animation:shake .4s;}
+  /* 今日練習 */
+  #dailyArea{display:none; flex-direction:column; align-items:center; gap:16px; padding:26px 0;}
+  .daily-type-tag{
+    display:inline-block; font-size:11px; font-weight:700; letter-spacing:1px;
+    padding:2px 12px; border-radius:999px; margin-left:6px;
+    background:var(--orange-soft); color:var(--orange);
+  }
+  /* 錯題模式 */
+  #wrongBanner{
+    display:none; align-items:center; gap:12px; margin-bottom:12px;
+    background:#fff7ed; border:1px solid #fdba74; border-radius:12px;
+    padding:9px 16px; font-size:13px; color:#9a3412;
+  }
+  #wrongBanner button{
+    margin-left:auto; padding:5px 14px; border-radius:999px; border:1px solid #fdba74;
+    background:#fff; color:#9a3412; cursor:pointer; font-size:12px; font-family:inherit;
+  }
+  #wrongBanner button:hover{background:#9a3412; color:#fff;}
   /* ===== 聲調頁 ===== */
   #toneArea{display:none;}
   .tone-sec{
@@ -444,6 +465,7 @@
   <div class="hdr-row">
     <span id="voiceStatus">語音檢測中…</span>
     <label class="slow"><input type="checkbox" id="slowChk">🐢 慢速朗讀</label>
+    <label class="slow"><input type="checkbox" id="sfxChk" checked>🔔 音效</label>
   </div>
 </header>
 
@@ -462,6 +484,7 @@
     <div class="dash-io">
       <button id="btnExport">⬆ 導出進度（備份）</button>
       <button id="btnImport">⬇ 導入進度（恢復）</button>
+      <button id="btnWrong">📕 錯題重溫</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </div>
@@ -564,6 +587,10 @@
     </div>
 
     <div id="browseArea">
+      <div id="wrongBanner">
+        📕 <b>錯題重溫模式</b>：只顯示答錯回爐或正確率低過一半嘅詞
+        <button id="exitWrong">✕ 退出錯題模式</button>
+      </div>
       <div class="chips" id="chips"></div>
       <div id="count"></div>
       <div class="grid" id="grid"></div>
@@ -576,6 +603,10 @@
 
     <div id="dictArea">
       <div class="q-card" id="dictCard"></div>
+    </div>
+
+    <div id="dailyArea">
+      <div class="q-card" id="dailyCard"></div>
     </div>
 
     <div id="flash">
@@ -705,6 +736,9 @@ function renderDashboard(){
   $("#stTotal").textContent=total;
   $("#stDone").textContent=done;
   $("#stStreak").textContent=streak.days;
+  const isDailyDone = dailyMeta.date===localDate() && dailyMeta.done;
+  const rb=$("#btnReview");
+  rb.textContent = isDailyDone ? "✓ 今日已完成（可加練）" : "▶ 開始今日練習";
   const pct=total?Math.round(learned/total*100):0;
   $("#barFill").style.width=pct+"%";
   $("#barTxt").textContent=`掌握進度 ${learned} / ${total}（${pct}%）　·　識得嘅詞會按 1→3→7→15→30 日間隔排期複習`;
@@ -715,7 +749,15 @@ let favs=[]; try{favs=JSON.parse(localStorage.getItem("yue-favs")||"[]");}catch(
 const saveFavs=()=>localStorage.setItem("yue-favs",JSON.stringify(favs));
 
 /* ---------- 詞彙過濾與渲染 ---------- */
+let wrongOnly=false;
+function isWrong(it){
+  const s=srs[keyOf(it)];
+  return s && s.seen>0 && (s.box===0 || s.ok/s.seen<0.5);
+}
 function allItems(){
+  if(wrongOnly){
+    return allWords().filter(isWrong);
+  }
   let list=[];
   DATA.forEach(c=>{
     if(curTab==="fav"){ c.items.forEach(it=>{ if(favs.includes(c.id+"|"+it.y)) list.push({...it,cat:c}); }); }
@@ -734,6 +776,13 @@ function filtered(){
   return items;
 }
 function renderChips(){
+  if(wrongOnly){
+    chipsBox.innerHTML="";
+    const b=document.createElement("button");
+    b.textContent="📕 錯題"; b.className="on";
+    chipsBox.appendChild(b);
+    return;
+  }
   const cats=DATA.filter(c=>curTab==="fav" ? c.items.some(it=>favs.includes(c.id+"|"+it.y)) : c.tab===curTab);
   chipsBox.innerHTML="";
   const mk=(id,label)=>{
@@ -759,7 +808,10 @@ function renderGrid(){
     `初 ${lvCount[0]} · 中 ${lvCount[1]} · 高 ${lvCount[2]}`:
     `${lvNames[curLv-1]} ${lvCount[curLv-1]} 條`;
   const exN=gridItems.filter(it=>getEx(it)).length;
-  countEl.innerHTML=`共 <b>${gridItems.length}</b> 條（${lvLabel}）${exN?`　·　含例句 ${exN} 條`:""}　·　點擊粵語字句即可發音`;
+  countEl.innerHTML= wrongOnly
+    ? `📕 錯題重溫：共 <b>${gridItems.length}</b> 條（${lvLabel}）　·　練返識得就會自動移出錯題簿`
+    : `共 <b>${gridItems.length}</b> 條（${lvLabel}）${exN?`　·　含例句 ${exN} 條`:""}　·　點擊粵語字句即可發音`;
+  $("#wrongBanner").style.display=wrongOnly?"flex":"none";
   grid.innerHTML="";
   gridShown=0;
   renderGridPage();
@@ -847,6 +899,42 @@ function speakQueue(texts){
     if(yueVoice) u.voice=yueVoice;
     speechSynthesis.speak(u);
   });
+}
+
+/* ---------- 音效（Web Audio 合成，無需音頻文件） ---------- */
+let audioCtx=null;
+(function(){
+  try{
+    const saved=localStorage.getItem("yue-sfx");
+    if(saved!==null) $("#sfxChk").checked = saved==="1";
+  }catch(e){}
+  $("#sfxChk").addEventListener("change",()=>{
+    try{localStorage.setItem("yue-sfx",$("#sfxChk").checked?"1":"0")}catch(e){}
+  });
+})();
+function playTone(ok){
+  try{
+    if(!$("#sfxChk").checked) return;
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    const t=audioCtx.currentTime;
+    const notes=ok?[523.25,783.99]:[196,146.83];
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=ok?"sine":"triangle"; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+i*0.1);
+      g.gain.exponentialRampToValueAtTime(0.22,t+i*0.1+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.1+0.25);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t+i*0.1); o.stop(t+i*0.1+0.3);
+    });
+  }catch(e){}
+}
+function shakeEl(el){
+  if(!el) return;
+  el.classList.remove("shake");
+  void el.offsetWidth;
+  el.classList.add("shake");
 }
 
 /* ---------- 聲調頁 ---------- */
@@ -964,8 +1052,9 @@ function drillNextQ(){
       if(dr.answered) return;
       dr.answered=true;
       if(ch===dr.cur){ b.classList.add("right"); dr.score++; }
-      else{ b.classList.add("wrong"); [...box.children].find(x=>x.textContent===dr.cur).classList.add("right"); }
+      else{ b.classList.add("wrong"); shakeEl(b); [...box.children].find(x=>x.textContent===dr.cur).classList.add("right"); }
       [...box.children].forEach(x=>x.disabled=true);
+      playTone(ch===dr.cur);
       setTimeout(()=>{dr.q++; drillNextQ();},900);
     };
     box.appendChild(b);
@@ -1147,8 +1236,9 @@ function renderQuizQ(){
       const right=it.cat.id+"|"+it.y;
       const ok=b.dataset.key===right;
       if(ok){ b.classList.add("right"); qScore++; }
-      else{ b.classList.add("wrong"); card.querySelector(`[data-key="${right}"]`).classList.add("right"); }
+      else{ b.classList.add("wrong"); shakeEl(b); const rb=card.querySelector(`[data-key="${right}"]`); if(rb) rb.classList.add("right"); }
       card.querySelectorAll(".q-opts button").forEach(x=>x.disabled=true);
+      playTone(ok);
       markCard(it,ok);
       const r=$("#qResult"); r.style.display="block";
       r.innerHTML= ok
@@ -1183,6 +1273,7 @@ function setMode(m){
   $("#flash").style.display=m==="flash"?"flex":"none";
   $("#quizArea").style.display=m==="quiz"?"flex":"none";
   $("#dictArea").style.display=m==="dict"?"flex":"none";
+  $("#dailyArea").style.display="none";
   if(m==="flash") startFlash();
   if(m==="quiz") startQuiz();
   if(m==="dict") startDict();
@@ -1241,6 +1332,7 @@ function checkDict(){
 }
 function resolveDict(ok, skipped){
   const it=dDeck[dIdx]; dAnswered=true;
+  playTone(ok); if(!ok && !skipped) shakeEl($("#dictCard"));
   markCard(it, ok);
   if(ok){ dScore++; }
   else{ dWrong.push(it); }
@@ -1325,28 +1417,201 @@ $("#importFile").addEventListener("change",e=>{
   reader.readAsText(f,"utf-8");
 });
 
-/* ---------- 今日複習入口 ---------- */
-$("#btnReview").onclick=()=>{
+/* ---------- 今日練習（Duolingo 式混合題流） ---------- */
+let dailyDeck=[], dailyIdx=0, dailyScore=0, dailyAnswered=false, dailyFlip=false;
+let dailyMeta={date:null,done:false};
+try{dailyMeta=JSON.parse(localStorage.getItem("yue-daily")||'{"date":null,"done":false}')}catch(e){dailyMeta={date:null,done:false}}
+const saveDaily=()=>localStorage.setItem("yue-daily",JSON.stringify(dailyMeta));
+const TYPE_NAMES={flash:"閃卡",choice:"聽力選擇",dict:"聽寫"};
+
+function enterDailyView(){
+  mode="daily";
+  $("#mBrowse").className=""; $("#mFlash").className=""; $("#mQuiz").className=""; $("#mDict").className="";
+  $("#browseArea").style.display="none";
+  $("#flash").style.display="none";
+  $("#quizArea").style.display="none";
+  $("#dictArea").style.display="none";
+  $("#dailyArea").style.display="flex";
+}
+function exitDailyView(){
+  mode="browse";
+  $("#mBrowse").className="on";
+  $("#dailyArea").style.display="none";
+  $("#browseArea").style.display="block";
+}
+function startDaily(){
   const all=allWords();
-  const due=shuffle(all.filter(isDue)).slice(0,30);
-  if(!due.length){alert("今日冇到期詞，全部複習完晒！可以先去「聲調」或者做「聽力測驗」。");return;}
-  curTab="daily"; curCat="all";
+  const due=shuffle(all.filter(isDue)).slice(0,15);
+  if(due.length<3){alert("今日冇到期詞，全部複習完晒！可以先做「聽力測驗」或者「聽寫」。");return;}
+  dailyDeck=due.map(it=>({it,type:["flash","choice","dict"][Math.floor(Math.random()*3)]}));
+  dailyIdx=0; dailyScore=0; dailyAnswered=false; dailyFlip=false;
+  enterDailyView();
+  renderDailyQ();
+}
+function renderDailyQ(){
+  const card=$("#dailyCard"); dailyAnswered=false; dailyFlip=false;
+  const item=dailyDeck[dailyIdx]; const it=item.it; const ex=getEx(it);
+  const head=`<div class="qno">今日練習　${dailyIdx+1} / ${dailyDeck.length}<span class="daily-type-tag">${TYPE_NAMES[item.type]}</span>　·　${it.cat.name}（${LV_TXT[it.lv]}級）</div>`;
+  if(item.type==="flash"){
+    card.innerHTML=`${head}
+      <div class="qhint">心度諗吓粤語點講，再撳掣睇答案</div>
+      <div class="q-final" style="margin:16px 0 10px" id="dFlashBig">${it.m}</div>
+      <div id="dFlashDetail" style="display:none">
+        <div style="font-size:22px;font-weight:800;color:var(--teal)">${it.y}</div>
+        <div style="font-family:Consolas,monospace;color:var(--teal);font-size:13px">${it.j}</div>
+        ${ex?`<div style="font-size:13px;color:var(--sub);margin-top:6px">例句：${ex.y}</div>`:""}
+      </div>
+      <div class="dict-ctrl">
+        <button class="dict-submit" id="dFlipBtn">翻面睇答案</button>
+      </div>
+      <div class="rate-ctrl" id="dRate" style="display:none;justify-content:center">
+        <button class="no" id="dNo">🔁 唔識</button>
+        <button class="yes" id="dYes">✅ 識得</button>
+      </div>`;
+    $("#dFlipBtn").onclick=()=>{
+      dailyFlip=true;
+      $("#dFlashBig").style.display="none";
+      $("#dFlashDetail").style.display="block";
+      $("#dFlipBtn").parentElement.style.display="none";
+      $("#dRate").style.display="flex";
+      speak(it.y);
+    };
+    $("#dYes").onclick=()=>{ if(dailyAnswered) return; dailyAnswered=true; markCard(it,true); dailyScore++; nextDaily(); };
+    $("#dNo").onclick=()=>{ if(dailyAnswered) return; dailyAnswered=true; markCard(it,false); nextDaily(); };
+  }
+  else if(item.type==="choice"){
+    const pool=allWords().filter(x=>x.y!==it.y);
+    const sameCat=pool.filter(x=>x.cat.id===it.cat.id);
+    let distract=shuffle(sameCat.slice()).slice(0,3);
+    if(distract.length<3) distract=distract.concat(shuffle(pool.filter(x=>!distract.includes(x))).slice(0,3-distract.length));
+    const opts=shuffle([it,...distract]);
+    card.innerHTML=`${head}
+      <button class="qplay">🔊</button>
+      <div class="qhint">聽發音，揀返啱嘅普通話意思（可重播）</div>
+      <div class="q-opts">
+        ${opts.map(o=>`<button data-key="${o.cat.id}|${o.y}">${o.m}</button>`).join("")}
+      </div>
+      <div class="q-result" id="dResult"></div>
+      <button class="q-next" id="dNext" style="display:none">下一題 ▶</button>`;
+    card.querySelector(".qplay").onclick=()=>speak(it.y);
+    setTimeout(()=>speak(it.y),400);
+    card.querySelectorAll(".q-opts button").forEach(b=>{
+      b.onclick=()=>{
+        if(dailyAnswered) return; dailyAnswered=true;
+        const right=it.cat.id+"|"+it.y;
+        const ok=b.dataset.key===right;
+        if(ok){ b.classList.add("right"); dailyScore++; }
+        else{ b.classList.add("wrong"); shakeEl(b); const rb=card.querySelector(`[data-key="${right}"]`); if(rb) rb.classList.add("right"); }
+        card.querySelectorAll(".q-opts button").forEach(x=>x.disabled=true);
+        playTone(ok);
+        markCard(it,ok);
+        const r=$("#dResult"); r.style.display="block";
+        r.innerHTML= ok
+          ? `✅ 啱晒！<b style="color:var(--teal)">${it.y}</b>（${it.j}）`
+          : `❌ 應該係：<b style="color:var(--teal)">${it.y}</b>（${it.j}）= ${it.m}`;
+        const nb=$("#dNext"); nb.style.display="inline-block";
+        nb.textContent=(dailyIdx+1>=dailyDeck.length)?"睇今日成績 ▶":"下一題 ▶";
+        nb.onclick=nextDaily;
+      };
+    });
+  }
+  else{
+    card.innerHTML=`${head}
+      <button class="qplay">🔊</button>
+      <div class="qhint">聽發音，打出粵語原文（唔使理標點，可重播）</div>
+      <input class="dict-input" id="dInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="喺度打粵語…">
+      <div class="dict-ctrl">
+        <button class="dict-submit" id="dSubmit">提交</button>
+        <button class="dict-skip" id="dSkip">跳過</button>
+      </div>
+      <div class="q-result" id="dResult"></div>
+      <button class="q-next" id="dNext" style="display:none">下一題 ▶</button>`;
+    card.querySelector(".qplay").onclick=()=>speak(it.y);
+    setTimeout(()=>speak(it.y),400);
+    setTimeout(()=>{const i=$("#dInput"); if(i) i.focus();},600);
+    const inp=card.querySelector("#dInput");
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){ e.preventDefault(); if(!dailyAnswered) dCheck(); }
+    });
+    const dCheck=()=>{
+      const v=inp.value;
+      if(!v.trim()){ inp.focus(); return; }
+      dResolve(normText(v)===normText(it.y));
+    };
+    const dResolve=(ok)=>{
+      dailyAnswered=true; inp.disabled=true;
+      playTone(ok); if(!ok) shakeEl(card);
+      markCard(it,ok);
+      if(ok) dailyScore++;
+      const r=$("#dResult"); r.style.display="block";
+      r.innerHTML= ok
+        ? `✅ 全對！<b style="color:var(--teal)">${it.y}</b>（${it.j}）`
+        : `❌ 應該係：<b style="color:var(--teal)">${it.y}</b>（${it.j}）= ${it.m}`;
+      if(ex) r.innerHTML+=`<div style="margin-top:6px;font-size:13px;color:var(--sub)">例句：${ex.y}</div>`;
+      $("#dSubmit").style.display="none"; $("#dSkip").style.display="none";
+      const nb=$("#dNext"); nb.style.display="inline-block";
+      nb.textContent=(dailyIdx+1>=dailyDeck.length)?"睇今日成績 ▶":"下一題 ▶";
+      nb.onclick=nextDaily;
+    };
+    $("#dSubmit").onclick=dCheck;
+    $("#dSkip").onclick=()=>{ if(!dailyAnswered) dResolve(false); };
+  }
+}
+function nextDaily(){
+  dailyIdx++;
+  if(dailyIdx>=dailyDeck.length) renderDailyFinal();
+  else renderDailyQ();
+}
+function renderDailyFinal(){
+  const card=$("#dailyCard");
+  dailyMeta={date:localDate(),done:true}; saveDaily();
+  playTone(true); setTimeout(()=>playTone(true),350);
+  renderDashboard();
+  card.innerHTML=`
+    <div class="qno">今日練習完成</div>
+    <div class="q-final">${dailyScore} / ${dailyDeck.length}</div>
+    <div style="margin:8px 0 14px;color:var(--sub);font-size:14px">
+      ✅ 今日打卡成功，連續第 <b style="color:var(--teal)">${streak.days}</b> 日　·　錯咗嘅詞已自動排入複習週期
+    </div>
+    <button class="q-next" id="dExit">返去瀏覽</button>
+    <button class="q-next" id="dAgain" style="background:var(--teal);box-shadow:0 4px 12px rgba(14,143,130,.35);margin-left:8px">再練一輪</button>`;
+  $("#dExit").onclick=()=>{ exitDailyView(); renderGrid(); };
+  $("#dAgain").onclick=startDaily;
+}
+$("#btnReview").onclick=startDaily;
+
+/* ---------- 錯題重溫 ---------- */
+$("#btnWrong").onclick=()=>{
+  const wrong=allWords().filter(isWrong);
+  if(!wrong.length){alert("暫時冇錯題記錄（做啲閃卡／測驗／聽寫，答錯會自動入錯題簿）。");return;}
+  wrongOnly=true; curCat="all"; curLv="all";
+  document.querySelectorAll("#lvbar button").forEach(x=>x.className="");
+  const lvAll=document.querySelector('#lvbar button[data-lv="all"]');
+  if(lvAll) lvAll.className="on";
+  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="ai") ? "daily" : curTab;
+  if(curTab==="daily"||curTab==="work"||curTab==="fav"){ /* 保持 */ }
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
-  document.querySelector('#tabs button[data-tab="daily"]').className="on";
+  const tb=document.querySelector('#tabs button[data-tab="daily"]'); if(tb) tb.className="on";
+  if(curTab!=="daily"){ curTab="daily"; }
   $("#mainArea").style.display="block";
   $("#toneArea").style.display="none";
   $("#dialogArea").style.display="none";
+  $("#aiArea").style.display="none";
   document.querySelector(".lvbar").style.display="flex";
   document.querySelector(".toolbar").style.display="flex";
-  setMode("flash");
-  fDeck=due; fIdx=0; fFlip=false; fRated=false;
-  renderFlash();
+  setMode("browse");
+  renderChips(); renderGrid();
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+$("#exitWrong").onclick=()=>{
+  wrongOnly=false;
+  renderChips(); renderGrid();
 };
 
 /* ---------- 頁籤 ---------- */
 $("#tabs").addEventListener("click",e=>{
   const b=e.target.closest("button[data-tab]"); if(!b) return;
-  curTab=b.dataset.tab; curCat="all";
+  curTab=b.dataset.tab; curCat="all"; wrongOnly=false;
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   b.className="on";
   const special = curTab==="dialog"||curTab==="tone"||curTab==="ai";
@@ -1354,6 +1619,7 @@ $("#tabs").addEventListener("click",e=>{
   $("#toneArea").style.display = curTab==="tone"?"block":"none";
   $("#dialogArea").style.display = curTab==="dialog"?"block":"none";
   $("#aiArea").style.display = curTab==="ai"?"block":"none";
+  $("#dailyArea").style.display="none";
   document.querySelector(".lvbar").style.display = special?"none":"flex";
   document.querySelector(".toolbar").style.display = special?"none":"flex";
   if(special){
