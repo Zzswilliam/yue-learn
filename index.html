@@ -756,11 +756,11 @@
   </div>
 
   <div id="aiArea">
-    <div class="ai-tip">接入 OpenAI 協議兼容嘅大模型，做你嘅一對一粵語陪練。<b>預設用智譜 glm-4-flash——免費模型，唔使付費</b>（同湛盧同廠嘅 GLM 系列；想更強可以自己改 glm-4.6 等收費型號）。註冊 open.bigmodel.cn 創建 Key 就得。<b>設定只存本機</b>（localStorage），請求由你部瀏覽器直接發去你填嘅服務，唔經任何第三方。DeepSeek、Kimi 或公司內部 AI 網關都支援。</div>
+    <div class="ai-tip">接入 OpenAI 協議兼容嘅大模型，做你嘅一對一粵語陪練。<b>預設 DeepSeek——實測支援瀏覽器直連</b>（到 platform.deepseek.com 註冊即送體驗額度，之後費用極低）。⚠ 智譜 GLM 雖有免費模型，但佢哋嘅 API 唔允許瀏覽器跨域直連（CORS），喺網頁度用唔到，想用可以自行架代理。<b>設定只存本機</b>（localStorage），請求由你部瀏覽器直接發去你填嘅服務，唔經任何第三方。其他支援瀏覽器直連嘅兼容服務（或公司內部 AI 網關）都得。</div>
     <div class="ai-setup" id="aiSetup">
-      <div class="ai-setup-row"><label>API 地址（已預填智譜）<input id="aiUrl" placeholder="https://open.bigmodel.cn/api/paas/v4"></label></div>
-      <div class="ai-setup-row"><label>API Key（到 open.bigmodel.cn 註冊即有，免費模型唔扣錢）<input id="aiKey" type="password" placeholder="貼上你嘅 Key（唯一要填嘅嘢）"></label></div>
-      <div class="ai-setup-row"><label>模型名稱（預設免費版；想更強改 glm-4.6）<input id="aiModel" placeholder="glm-4-flash"></label></div>
+      <div class="ai-setup-row"><label>API 地址（預設 DeepSeek）<input id="aiUrl" placeholder="https://api.deepseek.com"></label></div>
+      <div class="ai-setup-row"><label>API Key（到 platform.deepseek.com 註冊創建，新戶有贈送額度）<input id="aiKey" type="password" placeholder="貼上你嘅 Key（唯一要填嘅嘢）"></label></div>
+      <div class="ai-setup-row"><label>模型名稱（deepseek-chat；深度思考用 deepseek-reasoner）<input id="aiModel" placeholder="deepseek-chat"></label></div>
       <div class="ai-setup-btns">
         <button id="aiSave" class="primary">保存設定</button>
         <button id="aiHide">收起設定</button>
@@ -2037,7 +2037,7 @@ function showTranslate(text){
   const hasKey=aiCfg.url&&aiCfg.key&&aiCfg.model;
   aiBox.innerHTML = hasKey
     ? `<button class="tp-ai-btn" id="tpAsk">🌐 問 AI 老師地道講法</button><div class="tp-ai-result" id="tpResult"></div>`
-    : `<button class="tp-ai-btn" id="tpGoAI">⚙️ 去 AI 頁籤配免費 Key，就有地道整句翻譯</button>`;
+    : `<button class="tp-ai-btn" id="tpGoAI">⚙️ 去 AI 頁籤配 Key（DeepSeek 註冊送額度），就有地道整句翻譯</button>`;
   if(hasKey){
     $("#tpAsk").onclick=()=>translateByAI(text);
   }else{
@@ -2119,8 +2119,8 @@ try{aiMsgs=JSON.parse(localStorage.getItem("yue-aichat")||"[]")}catch(e){aiMsgs=
 const saveAiCfg=()=>localStorage.setItem("yue-ai",JSON.stringify(aiCfg));
 const saveAiMsgs=()=>localStorage.setItem("yue-aichat",JSON.stringify(aiMsgs.slice(-60)));
 
-const AI_DEFAULT_URL="https://open.bigmodel.cn/api/paas/v4";
-const AI_DEFAULT_MODEL="glm-4-flash";
+const AI_DEFAULT_URL="https://api.deepseek.com";
+const AI_DEFAULT_MODEL="deepseek-chat";
 function aiFillForm(){
   $("#aiUrl").value=aiCfg.url||AI_DEFAULT_URL;
   $("#aiKey").value=aiCfg.key||"";
