@@ -1985,3 +1985,133 @@ const EXAMPLES={
 "pmsw|數據備份":{y:"上綫之前，數據備份做咗先。",j:"soeng5 sin3 zi1 cin4, sou3 geoi3 bui6 fun6 zou6 zo2 sin1.",m:"上線之前，先把數據備份做好。"}
 };
 
+/* 第二例句：同一個詞唔同語境，輪換出現加強記憶 */
+(function(){
+  const MORE={
+   "greet|唔該":[{y:"唔該，畀杯凍水我。",j:"m4 goi1, bei2 bui1 dung3 seoi2 ngo5.",m:"麻煩給我一杯冰水。"}],
+   "greet|多謝":[{y:"多謝晒，改天請返你食飯。",j:"do1 ze6 saai3, goi2 tin1 ceng2 faan1 nei5 sik6 faan6.",m:"多謝了，改天回請你吃飯。"}],
+   "greet|得閒飲茶":[{y:"好耐冇聚，得閒飲茶傾吓偈。",j:"hou2 noi6 mou5 zeoi6, dak1 haan4 jam2 caa4 king1 haa5 gaai1.",m:"好久沒聚，有空喝茶聊聊。"}],
+   "market|幾多錢？":[{y:"埋單，總共幾多錢？",j:"maai4 daan1, zung2 gung3 gei2 do1 cin2?",m:"結賬，一共多少錢？"}],
+   "market|平啲得唔得？":[{y:"呢個貴咗喎，平啲得唔得？",j:"ni1 go3 gwai3 zo2 wo3, peng4 di1 dak1 m4 dak1?",m:"這個貴了，便宜點行嗎？"}],
+   "market|好抵呀":[{y:"呢個價錢好抵呀，買！",j:"ni1 go3 gaa3 cin2 hou2 dai2 aa3, maai5!",m:"這價錢真划算，買！"}],
+   "market|埋單":[{y:"唔該埋單，呢度俾錢。",j:"m4 goi1 maai4 daan1, ni1 dou6 bei2 cin2.",m:"麻煩結賬，這裡付錢。"}],
+   "market|新唔新鮮呀？":[{y:"啲菜新唔新鮮呀？今朝到嘅？",j:"di1 coi3 san1 m4 san1 sin1 aa3? gam1 ziu1 dou3 ge3?",m:"這菜新不新鮮？今早到的嗎？"}],
+   "money|找錢":[{y:"一百蚊找得開嗎？",j:"jat1 baak3 man1 caau2 dak1 hoi1 maa3?",m:"一百塊找得開嗎？"}],
+   "money|有冇折頭？":[{y:"買多兩份有冇折頭？",j:"maai5 do1 loeng5 fan6 jau5 mou5 zit3 tau4?",m:"多買兩份有折扣嗎？"}],
+   "money|打八折":[{y:"員工價打八折，好抵。",j:"jyun4 gung1 gaa3 daa2 baat3 zit3, hou2 dai2.",m:"員工價打八折，很划算。"}],
+   "food|食飯":[{y:"幾點食飯？我好肚餓。",j:"gei2 dim2 sik6 faan6? ngo5 hou2 tou5 ngo6.",m:"幾點吃飯？我很餓。"}],
+   "food|飲茶":[{y:"周末去邊度飲茶好？",j:"zau1 mut6 heoi3 bin1 dou6 jam2 caa4 hou2?",m:"週末去哪裡喝早茶好？"}],
+   "food|好味":[{y:"阿媽煮嘢真係好味。",j:"aa3 maa1 zyu2 je5 zan1 hai6 hou2 mei6.",m:"媽媽做菜真的好吃。"}],
+   "food|打包":[{y:"食唔晒就打包返屋企。",j:"sik6 m4 saai3 zau6 daa2 baau1 faan1 uk1 kei2.",m:"吃不完就打包回家。"}],
+   "food|肚餓喇":[{y:"由朝到晚冇食嘢，肚餓喇。",j:"jau4 ziu1 dou3 maan5 mou5 sik6 je5, tou5 ngo6 laa3.",m:"從早到晚沒吃東西，餓了。"}],
+   "traffic|去邊度？":[{y:"放假你去邊度玩？",j:"fong3 gaa3 nei5 heoi3 bin1 dou6 waan2?",m:"放假你去哪裡玩？"}],
+   "traffic|搭車":[{y:"搭車要半個鐘，你預時間。",j:"daap3 ce1 jiu3 bun3 go3 zung1, nei5 jyu6 si4 gaan3.",m:"坐車要半小時，你預留時間。"}],
+   "traffic|塞車":[{y:"放工時段好易塞車。",j:"fong3 gung1 si4 dyun6 hou2 ji6 sak1 ce1.",m:"下班時段很容易堵車。"}],
+   "traffic|落車":[{y:"過兩個站就落車。",j:"gwo3 loeng5 go3 zaam6 zau6 lok6 ce1.",m:"過兩站就下車。"}],
+   "time|而家":[{y:"而家幾點？我約咗人。",j:"ji4 gaa1 gei2 dim2? ngo5 joek6 zo2 jan4.",m:"現在幾點？我約了人。"}],
+   "time|幾點？":[{y:"聽日會議幾點開？",j:"ting1 jat6 wui6 ji5 gei2 dim2 hoi1?",m:"明天會議幾點開？"}],
+   "time|落雨":[{y:"出門帶遮，話唔定落雨。",j:"ceot1 mun4 daai3 ze1, waa6 m4 ding6 lok6 jyu5.",m:"出門帶傘，說不定下雨。"}],
+   "family|返工／放工":[{y:"我朝早八點返工，晏晝六點放工。",j:"ngo5 ziu1 zou2 baat3 dim2 faan1 gung1, aan3 zau3 luk6 dim2 fong3 gung1.",m:"我早上八點上班，下午六點下班。"}],
+   "family|返屋企":[{y:"今晚早啲返屋企食飯。",j:"gam1 maan5 zou2 di1 faan1 uk1 kei2 sik6 faan6.",m:"今晚早點回家吃飯。"}],
+   "family|瞓覺":[{y:"十一點幾喇，快啲瞓覺。",j:"sap6 jat1 dim2 gei2 laa3, faai3 di1 fan3 gaau3.",m:"十一點多了，快睡覺。"}],
+   "family|搞掂":[{y:"份報告我今晚搞掂佢。",j:"fan6 bou3 gou3 ngo5 gam1 maan5 gaau2 dim6 keoi5.",m:"報告我今晚把它搞定。"}],
+   "family|打電話":[{y:"有咩事打電話畀我，唔使留言。",j:"jau5 me1 si6 daa2 din6 waa2 bei2 ngo5, m4 sai2 lau4 jin4.",m:"有事打電話給我，不用留言。"}],
+   "family|得閒／唔得閒":[{y:"今日唔得閒，聽日先啦。",j:"gam1 jat6 m4 dak1 haan4, ting1 jat6 sin1 laa1.",m:"今天沒空，明天吧。"}],
+   "mood|好攰":[{y:"對住部電腦成日，好攰呀。",j:"deoi3 zyu6 bou6 din6 nou5 seng4 jat6, hou2 gwai2 aa3.",m:"對著電腦一整天，好累。"}],
+   "mood|嬲":[{y:"唔好嬲啦，請你食嘢賠罪。",j:"m4 hou2 nau3 laa1, ceng2 nei5 sik6 je5 pui4 zeoi6.",m:"別生氣了，請你吃東西賠罪。"}],
+   "mood|開心":[{y:"見到你真係好開心！",j:"gin3 dou3 nei5 zan1 hai6 hou2 hoi1 sam1!",m:"見到你真的很開心！"}],
+   "phone|聽唔清楚":[{y:"你講得太快，我聽唔清楚。",j:"nei5 gong2 dak1 taai3 faai3, ngo5 ting1 m4 cing1 co2.",m:"你說得太快，我聽不清楚。"}],
+   "quant|點解？":[{y:"點解咁夜仲未返嚟？",j:"dim2 gaai2 gam3 je6 zung6 mei6 faan1 lai4?",m:"為什麼這麼晚還沒回來？"}],
+   "quant|邊度？":[{y:"我條鎖匙去咗邊度？",j:"ngo5 tiu4 so2 si4 heoi3 zo2 bin1 dou6?",m:"我的鑰匙去哪了？"}],
+   "quant|幾時？":[{y:"貨幾時先到？等咗好耐。",j:"fo3 gei2 si4 sin1 dou3? dang2 zo2 hou2 noi6.",m:"貨什麼時候才到？等很久了。"}],
+   "quant|得唔得？":[{y:"禮拜六加班，得唔得？",j:"lai5 baai6 luk6 gaa1 baan1, dak1 m4 dak1?",m:"週六加班，行不行？"}],
+   "grammar|冇":[{y:"佢冇帶銀包，我幫佢俾。",j:"keoi5 mou5 daai3 ngan4 baau1, ngo5 bang1 keoi5 bei2.",m:"他沒帶錢包，我幫他付。"}],
+   "grammar|未":[{y:"我未去過嗰間新餐廳。",j:"ngo5 mei6 heoi3 gwo3 go2 gaan1 san1 caan1 teng1.",m:"我還沒去過那家新餐廳。"}],
+   "grammar|動詞＋咗":[{y:"你沖咗涼未？",j:"nei5 cung1 zo2 loeng4 mei6?",m:"你洗了澡沒有？"}],
+   "grammar|動詞＋緊":[{y:"架車入緊嚟，企埋一邊。",j:"gaa3 ce1 jap6 gan2 lai4, kei5 maai4 jat1 bin1.",m:"車正開進來，站到一邊。"}],
+   "grammar|動詞＋先":[{y:"飲啖湯先，唔好咁急。",j:"jam2 daam6 tong1 sin1, m4 hou2 gam3 gap1.",m:"先喝口湯，別那麼急。"}],
+   "filler|嘅":[{y:"呢個袋係你嘅？",j:"ni1 go3 doi6 hai6 nei5 ge3?",m:"這個袋子是你的？"}],
+   "filler|喺":[{y:"佢今日唔喺公司。",j:"keoi5 gam1 jat6 m4 hai2 gung1 si1.",m:"他今天不在公司。"}],
+   "filler|嚟":[{y:"你幾點嚟到？",j:"nei5 gei2 dim2 lai4 dou3?",m:"你幾點到達的？"}],
+   "filler|同":[{y:"同你講咗好多次喇。",j:"tung4 nei5 gong2 zo2 hou2 do1 ci2 laa3.",m:"跟你說過很多次了。"}],
+   "verbs|攞":[{y:"去樓下攞外賣。",j:"heoi3 lau4 haa5 lo2 ngoi6 maai6.",m:"去樓下拿外賣。"}],
+   "verbs|掉":[{y:"舊嘢唔要就掉咗佢。",j:"gau6 je5 m4 jiu3 zau6 deu3 zo2 keoi5.",m:"舊東西不要就扔了它。"}],
+   "office|收到":[{y:"收到，我即刻處理。",j:"sau1 dou3, ngo5 zik1 hak1 cyu2 lei5.",m:"收到，我立刻處理。"}],
+   "office|請假":[{y:"阿明今日請假，有嘢搵我。",j:"aa3 ming4 gam1 jat6 ceng2 gaa3, jau5 je5 wan2 ngo5.",m:"阿明今天請假，有事找我。"}],
+   "office|出差":[{y:"佢出咗差，下週先返。",j:"keoi5 ceot1 zo2 caai1, haa6 zau1 sin1 faan1.",m:"他出差了，下週才回。"}],
+   "talk|我跟進緊":[{y:"件事我跟進緊，有進度話你知。",j:"gin6 si6 ngo5 gan1 zeon3 gan2, jau5 zeon3 dou6 waa6 nei5 zi1.",m:"事情我在跟進，有進度告訴你。"}],
+   "talk|有問題隨時打電話畀我":[{y:"用唔用到都好，有問題隨時打電話畀我。",j:"jung6 m4 jung6 dou3 dou1 hou2, jau5 man6 tai4 ceoi4 si4 daa2 din6 waa2 bei2 nei5.",m:"用不用得上都好，有問題隨時打電話給我。"}],
+   "fault|上唔到網":[{y:"成層樓上唔到網，即刻報咗障。",j:"seng4 cang4 lau4 soeng5 m4 dou3 mong5, zik1 hak1 bou3 zo2 zoeng3.",m:"整層樓上不了網，立刻報了障。"}],
+   "fault|網速好慢":[{y:"開會開到一半網速好慢，卡住晒。",j:"hoi1 wui2 hoi1 dou3 jat1 bun3 mong5 cuk1 hou2 maan6, kaa1 zyu6 saai3.",m:"會開到一半網速很慢，全卡住了。"}],
+   "wechat|辛苦晒各位":[{y:"割接順利完成，辛苦晒各位！",j:"got3 zip3 seon6 lei6 wing4 jyun4 sing4, san1 fu2 saai3 gok3 wai6!",m:"割接順利完成，各位辛苦了！"}]
+  };
+  for(const k in MORE){
+    const add=MORE[k];
+    if(!add) continue;
+    const cur=EXAMPLES[k];
+    if(Array.isArray(cur)){ EXAMPLES[k]=cur.concat(add); }
+    else if(cur){ EXAMPLES[k]=[cur].concat(add); }
+    else { EXAMPLES[k]=add; }
+  }
+})();
+
+/* 易混淆詞表：測驗干擾項優先抽呢啲，出錯更有教學價值 */
+const CONFUSE={
+ "唔該":["多謝"],"多謝":["唔該"],
+ "係咪":["係咩"],"係咩":["係咪"],
+ "冇":["未"],"未":["冇"],
+ "唔使":["唔好"],"唔好":["唔使"],
+ "邊個？":["邊度？"],"邊度？":["邊個？"],
+ "幾時？":["幾多？"],"幾多？":["幾時？"],
+ "今日／聽日／後日":["尋日"],"尋日":["今日／聽日／後日"],
+ "埋單":["俾錢"],"俾錢":["埋單"],
+ "好味":["好抵呀"],"好抵呀":["好味"],
+ "得閒／唔得閒":["而家"],
+ "蛇王":["偷雞"],"偷雞":["蛇王"],
+ "傾偈":["傾掂"],"傾掂":["傾偈"],
+ "打電話":["覆機"],"覆機":["打電話"],
+ "好攰":["好眼瞓"],
+ "食飯":["食晏"],"食晏":["食飯"],
+ "瞓覺":["瞓過籠"],
+ "開燈／熄燈":["開機／熄機"],
+ "平啲得唔得？":["有冇得平呀？"],"有冇得平呀？":["平啲得唔得？"],
+ "找錢":["散紙"],
+ "搞掂":["搞唔掂"],"搞唔掂":["搞掂"],
+ "開OT":["放飯"],
+ "報障":["報價"]
+};
+
+/* 語法填空題庫：句式標記專項 */
+const GRAMMAR_Q=[
+ {q:"我食___飯喇，好飽。",opts:["緊","咗","過"],ans:1,note:"「咗」＝完成體：已經吃完。"},
+ {q:"佢而家打___電話，唔好打擾佢。",opts:["咗","緊","過"],ans:1,note:"「緊」＝進行體：正在打。"},
+ {q:"我去過北京兩次。→ 粵語：我去___北京兩次。",opts:["咗","過","緊"],ans:1,note:"「過」＝經歷體：曾經去過。"},
+ {q:"碗麵好大碗，我食唔___。→ 食晒＝全食完",opts:["晒","埋","先"],ans:0,note:"「晒」＝全部完成／徹底。食晒＝吃光。"},
+ {q:"佢嚟埋，成班人到齊晒。→ 「埋」意思是？",opts:["離開","連同也","曾經"],ans:1,note:"「埋」＝連同／也一起：他也來了。"},
+ {q:"你行___，唔使等我。",opts:["緊","咗","先"],ans:2,note:"「先」放句尾＝你先走。粵語語序同普通話唔同。"},
+ {q:"我___錢喺身，唔使借。",opts:["冇","未","唔"],ans:2,note:"「唔」否定動詞／形容詞；「冇」否定擁有；「未」否定完成。"},
+ {q:"我仲___食飯，好肚餓。",opts:["冇","未","唔"],ans:1,note:"「未」＝還沒：未食飯。"},
+ {q:"我今日___帶銀包，糟喇。",opts:["冇","未","唔"],ans:0,note:"「冇」＝沒有：冇帶＝沒帶。"},
+ {q:"今日好貴喎！→ 「喎」表達咩語氣？",opts:["疑問","新得知嘅感嘆","命令"],ans:1,note:"「喎」＝新知道的感嘆：原來好貴！"},
+ {q:"佢今日會嚟啩？→ 「啩」意思是？",opts:["肯定","不太確定嘅猜測","憤怒"],ans:1,note:"「啩」＝不太確定的猜測：應該會來吧。"},
+ {q:"算數啦，唔好再提___。",opts:["咯","咩","啖"],ans:0,note:"「咯」＝語氣完結：就這樣算了吧咯。"},
+ {q:"得兩蚊___？咁平？",opts:["咋","喎","嘞"],ans:0,note:"「咋」＝才／只有：才兩塊！"},
+ {q:"好味到唔得了，仲想食多個添！→ 「添」表達？",opts:["額外再多","曾經","命令"],ans:0,note:"「添」＝還要更多：再來一個呢。"},
+ {q:"一返到屋企___瞓着咗。",opts:["就","先","仲"],ans:0,note:"「一…就…」＝一回家立刻（睡着了）。"},
+ {q:"你唔單止遲到，仲___冇帶文件。",opts:["就","添","連"],ans:2,note:"「唔單止…仲連…」＝不但遲到還連文件都沒帶。"},
+ {q:"個天好似落雨___噉，帶把遮啦。",opts:["咁","嘅","囉"],ans:0,note:"「好似…咁」＝好像…似的。"},
+ {q:"呢排忙到___，乜都唔記得晒。",opts:["癲","咗","過"],ans:0,note:"「忙到癲」＝忙瘋了。程度誇張。"},
+ {q:"兩蚊一斤菜心好抵呀！→「抵」意思是？",opts:["值得","昂貴","新鮮"],ans:0,note:"「抵」＝值、划算。"},
+ {q:"架巴士逼到___，下次搭地鐵。",opts:["癲","晒","埋"],ans:0,note:"「逼到癲」＝擠瘋了。「晒」都用得：逼到晒＝全滿了。"},
+ {q:"你今日瘦___咗？",opts:["咁","晒","咗"],ans:2,note:"「瘦咗」＝瘦了。「V咗」完成體。"},
+ {q:"唔好行咁快，等埋我___。",opts:["先","添","過"],ans:0,note:"「等埋我先」＝先等等我（粵語「先」放句尾）。"},
+ {q:"原來佢識講粵語___？我頭先唔知。",opts:["喎","啩","咋"],ans:0,note:"「喎」＝新得知：原來會講哦！"},
+ {q:"聽日會唔會落雨___？睇天氣先。",opts:["啩","咯","添"],ans:0,note:"「啩」＝猜測：明天會下雨吧？"},
+ {q:"份文件我睇___喇，冇問題。",opts:["緊","咗","過"],ans:1,note:"「睇咗」＝看完了。"},
+ {q:"食___未呀？一齊去食啦。",opts:["咗","緊","飯"],ans:0,note:"「食咗飯未」＝吃了飯沒。經典問候。"},
+ {q:"個個都走___晒，淨返我一個。",opts:["晒","埋","咗"],ans:0,note:"「走晒」＝全走光了。"},
+ {q:"唔止我一個，佢___嚟咗。",opts:["都","就","先"],ans:0,note:"「佢都嚟咗」＝他也來了。"},
+ {q:"快啲啦，架車就___開。",opts:["嚟","咗","過"],ans:0,note:"「就嚟開」＝快要開了。「就嚟」＝快要。"},
+ {q:"呢件事你話___我知，唔好瞞住我。",opts:["比","畀","俾過"],ans:1,note:"「話畀我知」＝告訴我。畀＝給（正字）。"}
+];
+

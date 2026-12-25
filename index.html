@@ -224,6 +224,41 @@
     background:#fff; color:#9a3412; cursor:pointer; font-size:12px; font-family:inherit;
   }
   #wrongBanner button:hover{background:#9a3412; color:#fff;}
+  /* 語法填空 */
+  #grammarArea{display:none;}
+  .g-sent{font-size:19px; font-weight:800; margin:14px 0 18px; line-height:1.7;}
+  .g-blank{
+    display:inline-block; min-width:64px; border-bottom:3px solid var(--orange);
+    color:var(--orange); text-align:center; margin:0 2px;
+  }
+  .g-note{
+    display:none; background:var(--teal-soft); border-left:3px solid var(--teal);
+    border-radius:0 10px 10px 0; padding:9px 14px; font-size:13px; margin-top:12px;
+  }
+  /* 對話填空 */
+  .fill-slot{
+    background:#fff7ed; border:1px dashed var(--orange); border-radius:10px;
+    padding:8px 12px; margin:6px 0;
+  }
+  .fill-slot .fs-man{font-size:12px; color:var(--sub); margin-bottom:6px;}
+  .fill-opts{display:flex; flex-direction:column; gap:6px;}
+  .fill-opts button{
+    text-align:left; padding:8px 12px; border-radius:10px; border:1.5px solid var(--line);
+    background:#fff; cursor:pointer; font-size:13.5px; font-family:inherit; transition:.15s;
+  }
+  .fill-opts button:hover{border-color:var(--teal);}
+  .fill-opts button.right{border-color:var(--ok); background:var(--lv1-soft); font-weight:700;}
+  .fill-opts button.wrong{border-color:var(--bad); background:var(--lv3-soft);}
+  .fill-done{
+    background:var(--lv1-soft); border:1px solid var(--ok); border-radius:10px;
+    padding:8px 12px; margin:6px 0; cursor:pointer;
+  }
+  .fill-done .fd-yue{font-size:17px; font-weight:700;}
+  .fill-done .fd-man{font-size:12px; color:var(--sub);}
+  .fill-result{
+    background:var(--teal-soft); border-radius:12px; padding:10px 16px;
+    font-size:14px; font-weight:700; color:var(--teal-dark); margin-top:10px;
+  }
   /* ===== 聲調頁 ===== */
   #toneArea{display:none;}
   .tone-sec{
@@ -493,6 +528,7 @@
     <button data-tab="daily" class="on">🏠 日常</button>
     <button data-tab="work">💼 辦公</button>
     <button data-tab="tone">🎵 聲調</button>
+    <button data-tab="grammar">🧩 語法</button>
     <button data-tab="dialog">💬 對話</button>
     <button data-tab="ai">🤖 AI</button>
     <button data-tab="fav">⭐ 收藏</button>
@@ -634,6 +670,19 @@
         <button id="rcOrig">▶ 原音</button>
         <button id="rcMine">▶ 我嘅錄音</button>
         <button id="rcAgain">🔄 再錄一次</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="grammarArea">
+    <div class="tone-sec">
+      <h3>句式標記填空（由識詞到識用）</h3>
+      <div class="desc">粵語嘅靈魂係句尾標記：<b>咗</b>（完成）、<b>緊</b>（正在）、<b>過</b>（曾經）、<b>晒</b>（全部）、<b>埋</b>（連同）、<b>先</b>（句尾＝先做），同語氣詞 <b>喎／啩／咯／咋／添</b>。識詞彙唔等於識用——填吓呢啲空，先真正掌握。答錯嘅題會自動回爐再出。</div>
+      <div id="gStat"></div>
+      <div id="gQ"></div>
+      <div class="dlg-ctrl" style="margin-top:14px">
+        <button id="gReplay">🔊 讀成句</button>
+        <button id="gRestart">🔄 再嚟一輪</button>
       </div>
     </div>
   </div>
@@ -797,7 +846,36 @@ function renderChips(){
 }
 const PAGE_SIZE=60;
 let gridItems=[], gridShown=0;
-function getEx(it){ return (typeof EXAMPLES!=="undefined") ? EXAMPLES[it.cat.id+"|"+it.y] : null; }
+function getEx(it){
+  if(typeof EXAMPLES==="undefined") return null;
+  const v=EXAMPLES[it.cat.id+"|"+it.y];
+  if(!v) return null;
+  if(Array.isArray(v)) return v[Math.floor(Math.random()*v.length)];
+  return v;
+}
+/* 易混詞干擾項：優先抽混淆對，出錯更有教學價值 */
+let wordIndex=null;
+function getWordIndex(){
+  if(wordIndex) return wordIndex;
+  wordIndex={};
+  DATA.forEach(c=>c.items.forEach(it=>{ if(!wordIndex[it.y]) wordIndex[it.y]={...it,cat:c}; }));
+  return wordIndex;
+}
+function pickDistractors(it,n){
+  const res=[];
+  const idx=getWordIndex();
+  (CONFUSE[it.y]||[]).forEach(w=>{
+    const cand=idx[w];
+    if(cand && w!==it.y && !res.includes(cand)) res.push(cand);
+  });
+  if(res.length<n){
+    const pool=allWords().filter(x=>x.y!==it.y && !res.includes(x));
+    const sameCat=pool.filter(x=>x.cat.id===it.cat.id);
+    res.push(...shuffle(sameCat.slice()).slice(0,n-res.length));
+    if(res.length<n) res.push(...shuffle(pool.filter(x=>!res.includes(x))).slice(0,n-res.length));
+  }
+  return res.slice(0,n);
+}
 function renderGrid(){
   gridItems=filtered();
   const scope=allItems();
@@ -1064,20 +1142,164 @@ function drillNextQ(){
 $("#btnDrillReplay").onclick=()=>{ if(dr.cur) speak(dr.cur,.55); };
 $("#btnDrillRestart").onclick=()=>drillGo(dr.from,dr.pick);
 
+/* ---------- 語法填空（句式標記專項） ---------- */
+let gDeck=[], gIdx=0, gScore=0, gTotal=0, gAnswered=false, gWrong=[], gRound=1;
+function startGrammar(){
+  gDeck=shuffle(GRAMMAR_Q.slice()).slice(0,10);
+  gIdx=0; gScore=0; gTotal=gDeck.length; gAnswered=false; gWrong=[]; gRound=1;
+  renderGQ();
+}
+function gFullSentence(g){ return g.q.replace(/___+/g, g.opts[g.ans]); }
+function renderGQ(){
+  gAnswered=false;
+  const g=gDeck[gIdx];
+  const sent=g.q.replace(/___+/g,`<span class="g-blank" id="gBlank">?</span>`);
+  $("#gStat").textContent=`第 ${gIdx+1} / ${gTotal} 題　·　${gRound===1?"第一輪":"錯題回爐輪"}${gRound===1?"":"（答錯嘅題再出）"}　·　正確 ${gScore}`;
+  $("#gQ").innerHTML=`
+    <div class="g-sent">${sent}</div>
+    <div class="drill">
+      ${g.opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join("")}
+    </div>
+    <div class="g-note" id="gNote"></div>
+    <button class="q-next" id="gNext" style="display:none">下一題 ▶</button>`;
+  $("#gQ").querySelectorAll(".drill button").forEach(b=>{
+    b.onclick=()=>{
+      if(gAnswered) return;
+      gAnswered=true;
+      const i=Number(b.dataset.i);
+      const ok=i===g.ans;
+      if(ok){ b.classList.add("right"); gScore++; }
+      else{ b.classList.add("wrong"); shakeEl(b); $("#gQ").querySelector(`[data-i="${g.ans}"]`).classList.add("right"); gWrong.push(g); }
+      $("#gQ").querySelectorAll(".drill button").forEach(x=>x.disabled=true);
+      playTone(ok);
+      const blank=$("#gBlank");
+      if(blank) blank.textContent=g.opts[g.ans];
+      const note=$("#gNote");
+      note.style.display="block";
+      note.innerHTML=(ok?"✅":"❌")+" "+g.note;
+      const nb=$("#gNext"); nb.style.display="inline-block";
+      nb.textContent=(gIdx+1>=gTotal)?"睇成績 ▶":"下一題 ▶";
+      nb.onclick=nextG;
+    };
+  });
+}
+function nextG(){
+  gIdx++;
+  if(gIdx>=gTotal){
+    if(gWrong.length){
+      $("#gStat").textContent="";
+      $("#gQ").innerHTML=`
+        <div class="fill-result">第一輪完成：${gScore} / ${gTotal}。答錯 ${gWrong.length} 題，而家回爐再出！</div>
+        <button class="q-next" id="gGo" style="margin-top:14px">繼續回爐輪 ▶</button>`;
+      $("#gGo").onclick=()=>{
+        gDeck=gWrong.slice(); gWrong=[];
+        gIdx=0; gScore=0; gTotal=gDeck.length; gRound=2;
+        renderGQ();
+      };
+      playTone(false);
+    }else{
+      $("#gStat").textContent="";
+      $("#gQ").innerHTML=`<div class="fill-result">🎉 全部答啱！句式標記開始上手喇。</div>
+        <button class="q-next" id="gAgain" style="margin-top:14px">🔄 再嚟一輪</button>`;
+      $("#gAgain").onclick=startGrammar;
+      playTone(true);
+    }
+    return;
+  }
+  renderGQ();
+}
+$("#gReplay").onclick=()=>{ if(gDeck[gIdx]) speak(gFullSentence(gDeck[gIdx]),.75); };
+$("#gRestart").onclick=startGrammar;
+
 /* ---------- 情景對話 ---------- */
 function renderDialogs(){
   $("#dlgCount").textContent=DIALOGS.length;
   const box=$("#dlgList");
   if(box.dataset.done) return;
-  DIALOGS.forEach(d=>{
-    const sec=document.createElement("div");
-    sec.className="dlg lv"+d.lv;
-    sec.innerHTML=`
-      <div class="dlg-head"><h3>${d.title}</h3><span class="lv-badge">${LV_TXT[d.lv]}級</span></div>
-      <div class="scene">場景：${d.scene}　·　${d.speakers.A}（左）× ${d.speakers.B}（右）</div>`;
-    d.lines.forEach(ln=>{
-      const row=document.createElement("div");
-      row.className="line "+ln.r;
+  DIALOGS.forEach(d=>box.appendChild(buildDialogSec(d)));
+  box.dataset.done="1";
+}
+function buildDialogSec(d){
+  const sec=document.createElement("div");
+  sec.className="dlg lv"+d.lv;
+  renderDlgNormal(sec,d);
+  return sec;
+}
+function dlgHeadHTML(d){
+  return `<div class="dlg-head"><h3>${d.title}</h3><span class="lv-badge">${LV_TXT[d.lv]}級</span></div>
+    <div class="scene">場景：${d.scene}　·　${d.speakers.A}（左）× ${d.speakers.B}（右）</div>`;
+}
+function renderDlgNormal(sec,d){
+  sec.innerHTML=dlgHeadHTML(d);
+  d.lines.forEach(ln=>{
+    const row=document.createElement("div");
+    row.className="line "+ln.r;
+    const b=document.createElement("div");
+    b.className="bubble";
+    b.innerHTML=`
+      <div class="who">${d.speakers[ln.r]}</div>
+      <div class="yue">${ln.y}</div>
+      <div class="jyut">${ln.j}</div>
+      <div class="man">${ln.m}</div>`;
+    b.onclick=()=>speak(ln.y);
+    row.appendChild(b);
+    sec.appendChild(row);
+  });
+  const ctrl=document.createElement("div");
+  ctrl.className="dlg-ctrl";
+  const btnAll=document.createElement("button");
+  btnAll.textContent="▶ 成段順序讀";
+  btnAll.onclick=()=>playDialog(d);
+  const btnFill=document.createElement("button");
+  btnFill.textContent="🕹 填空練習";
+  btnFill.onclick=()=>renderDlgFill(sec,d);
+  ctrl.appendChild(btnAll);
+  ctrl.appendChild(btnFill);
+  sec.appendChild(ctrl);
+}
+function renderDlgFill(sec,d){
+  const gapN=Math.max(2,Math.min(4,Math.floor(d.lines.length/3)));
+  const gapIdx=shuffle(d.lines.map((_,i)=>i)).slice(0,gapN);
+  let filled=0, correct=0;
+  const others=[];
+  DIALOGS.forEach(x=>{ if(x!==d) x.lines.forEach(l=>others.push(l)); });
+  sec.innerHTML=dlgHeadHTML(d);
+  const resultBar=document.createElement("div");
+  resultBar.className="fill-result";
+  resultBar.style.display="none";
+  sec.appendChild(resultBar);
+  d.lines.forEach((ln,i)=>{
+    const row=document.createElement("div");
+    row.className="line "+ln.r;
+    if(gapIdx.includes(i)){
+      const slot=document.createElement("div");
+      slot.className="fill-slot";
+      const distract=shuffle(others.filter(o=>o.y!==ln.y)).slice(0,2).map(o=>o.y);
+      const opts=shuffle([ln.y,...distract]);
+      slot.innerHTML=`<div class="who">${d.speakers[ln.r]}</div><div class="fs-man">普通話：${ln.m}</div>
+        <div class="fill-opts">${opts.map(o=>`<button data-ok="${o===ln.y?1:0}">${o}</button>`).join("")}</div>`;
+      slot.querySelectorAll(".fill-opts button").forEach(b=>{
+        b.onclick=()=>{
+          const ok=b.dataset.ok==="1";
+          if(ok){ b.classList.add("right"); correct++; }
+          else{
+            b.classList.add("wrong"); shakeEl(b);
+            const rb=slot.querySelector('[data-ok="1"]');
+            if(rb) rb.classList.add("right");
+          }
+          playTone(ok);
+          filled++;
+          const done=slot.querySelector(".fill-opts");
+          done.innerHTML=`<div class="fill-done"><div class="fd-yue">${ln.y}</div><div class="fd-man">${ln.j}　·　${ln.m}</div></div>`;
+          done.querySelector(".fill-done").onclick=()=>speak(ln.y);
+          if(filled>=gapN){
+            resultBar.style.display="block";
+            resultBar.innerHTML=`填啱 ${correct} / ${gapN}　·　${correct===gapN?"全對，勁！":"錯咗嘅句聽多幾次"}`;
+          }
+        };
+      });
+      row.appendChild(slot);
+    }else{
       const b=document.createElement("div");
       b.className="bubble";
       b.innerHTML=`
@@ -1087,18 +1309,21 @@ function renderDialogs(){
         <div class="man">${ln.m}</div>`;
       b.onclick=()=>speak(ln.y);
       row.appendChild(b);
-      sec.appendChild(row);
-    });
-    const ctrl=document.createElement("div");
-    ctrl.className="dlg-ctrl";
-    const btnAll=document.createElement("button");
-    btnAll.textContent="▶ 成段順序讀";
-    btnAll.onclick=()=>playDialog(d);
-    ctrl.appendChild(btnAll);
-    sec.appendChild(ctrl);
-    box.appendChild(sec);
+    }
+    sec.appendChild(row);
   });
-  box.dataset.done="1";
+  const ctrl=document.createElement("div");
+  ctrl.className="dlg-ctrl";
+  const btnRedo=document.createElement("button");
+  btnRedo.textContent="🔄 換一批空再玩";
+  btnRedo.onclick=()=>renderDlgFill(sec,d);
+  const btnExit=document.createElement("button");
+  btnExit.textContent="✕ 退出填空";
+  btnExit.onclick=()=>renderDlgNormal(sec,d);
+  ctrl.appendChild(btnRedo);
+  ctrl.appendChild(btnExit);
+  sec.appendChild(ctrl);
+  sec.scrollIntoView({behavior:"smooth", block:"start"});
 }
 function playDialog(d){
   speechSynthesis.cancel();
@@ -1214,10 +1439,7 @@ function startQuiz(){
 function renderQuizQ(){
   const card=$("#qCard"); qAnswered=false;
   const it=qDeck[qIdx];
-  const pool=qPool.filter(x=>x.y!==it.y);
-  const sameCat=pool.filter(x=>x.cat.id===it.cat.id);
-  let distract=shuffle(sameCat.slice()).slice(0,3);
-  if(distract.length<3) distract=distract.concat(shuffle(pool.filter(x=>!distract.includes(x))).slice(0,3-distract.length));
+  const distract=pickDistractors(it,3);
   const opts=shuffle([it,...distract]);
   card.innerHTML=`
     <div class="qno">第 ${qIdx+1} / ${qDeck.length} 題　·　${it.cat.name}（${LV_TXT[it.lv]}級）</div>
@@ -1480,10 +1702,7 @@ function renderDailyQ(){
     $("#dNo").onclick=()=>{ if(dailyAnswered) return; dailyAnswered=true; markCard(it,false); nextDaily(); };
   }
   else if(item.type==="choice"){
-    const pool=allWords().filter(x=>x.y!==it.y);
-    const sameCat=pool.filter(x=>x.cat.id===it.cat.id);
-    let distract=shuffle(sameCat.slice()).slice(0,3);
-    if(distract.length<3) distract=distract.concat(shuffle(pool.filter(x=>!distract.includes(x))).slice(0,3-distract.length));
+    const distract=pickDistractors(it,3);
     const opts=shuffle([it,...distract]);
     card.innerHTML=`${head}
       <button class="qplay">🔊</button>
@@ -1588,7 +1807,7 @@ $("#btnWrong").onclick=()=>{
   document.querySelectorAll("#lvbar button").forEach(x=>x.className="");
   const lvAll=document.querySelector('#lvbar button[data-lv="all"]');
   if(lvAll) lvAll.className="on";
-  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="ai") ? "daily" : curTab;
+  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="ai"||curTab==="grammar") ? "daily" : curTab;
   if(curTab==="daily"||curTab==="work"||curTab==="fav"){ /* 保持 */ }
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   const tb=document.querySelector('#tabs button[data-tab="daily"]'); if(tb) tb.className="on";
@@ -1614,9 +1833,10 @@ $("#tabs").addEventListener("click",e=>{
   curTab=b.dataset.tab; curCat="all"; wrongOnly=false;
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   b.className="on";
-  const special = curTab==="dialog"||curTab==="tone"||curTab==="ai";
+  const special = curTab==="dialog"||curTab==="tone"||curTab==="ai"||curTab==="grammar";
   $("#mainArea").style.display = special?"none":"block";
   $("#toneArea").style.display = curTab==="tone"?"block":"none";
+  $("#grammarArea").style.display = curTab==="grammar"?"block":"none";
   $("#dialogArea").style.display = curTab==="dialog"?"block":"none";
   $("#aiArea").style.display = curTab==="ai"?"block":"none";
   $("#dailyArea").style.display="none";
@@ -1625,6 +1845,7 @@ $("#tabs").addEventListener("click",e=>{
   if(special){
     if(mode!=="browse") setMode("browse");
     if(curTab==="tone") initTone();
+    if(curTab==="grammar") startGrammar();
     if(curTab==="dialog") renderDialogs();
     if(curTab==="ai") initAi();
   }
