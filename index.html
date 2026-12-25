@@ -261,19 +261,24 @@
   .tp-miss-wrap{font-size:11px; color:var(--bad); margin-top:2px;}
   .tp-tip{display:flex; flex-direction:column; gap:6px; margin-top:6px;}
   .tp-tip .pd-item{margin:0;}
-  .tp-mm{min-height:40px; display:flex; flex-direction:column; gap:8px;}
-  .tp-mm-btns{display:flex; gap:8px; flex-wrap:wrap;}
-  .tp-mm-btns button{
-    padding:9px 20px; border-radius:999px; border:none; cursor:pointer; font-size:13.5px;
+  #transArea{display:none;}
+  #trInput{
+    width:100%; padding:13px 16px; border:2px solid var(--line); border-radius:13px;
+    font-size:17px; font-family:inherit; resize:vertical; outline:none; background:var(--bg);
+    line-height:1.6; margin-top:4px;
+  }
+  #trInput:focus{border-color:var(--teal); background:#fff;}
+  .tr-ctrl{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;}
+  .tr-ctrl button{
+    padding:11px 24px; border-radius:999px; border:none; cursor:pointer; font-size:14px;
     font-weight:700; font-family:inherit; transition:.15s;
   }
-  .tp-mm-btns .mm-go{background:var(--teal); color:#fff; box-shadow:0 4px 12px rgba(14,143,130,.35);}
-  .tp-mm-btns .mm-go:hover{filter:brightness(.95);}
-  .tp-mm-btns .mm-dir{background:#fff; color:var(--sub); border:1px solid var(--line);}
-  .tp-mm-btns .mm-dir:hover{color:var(--teal-dark); border-color:var(--teal-line);}
-  .tp-mm-result{display:none; background:var(--bg); border-radius:12px; padding:14px 18px; line-height:1.8;}
+  .tr-ctrl .mm-go{background:var(--teal); color:#fff; box-shadow:0 4px 12px rgba(14,143,130,.35);}
+  .tr-ctrl .mm-go:hover{filter:brightness(.95);}
+  .tr-ctrl .mm-dir{background:#fff; color:var(--sub); border:1px solid var(--line);}
+  .tr-ctrl .mm-dir:hover{color:var(--teal-dark); border-color:var(--teal-line);}
+  .tp-mm-result{display:none; background:var(--bg); border-radius:12px; padding:14px 18px; line-height:1.8; margin-top:12px;}
   .ta-yue{font-size:19px; font-weight:800; color:var(--teal-dark); cursor:pointer;}
-  .ta-jyut{font-family:Consolas,"Microsoft JhengHei",monospace; font-size:12.5px; color:var(--teal);}
   .ta-loading{color:var(--faint); font-size:13px; padding:6px 0;}
   .tp-mm-note{font-size:12px; color:var(--sub);}
   /* 語法填空 */
@@ -515,6 +520,7 @@
     <button data-tab="work">💼 辦公</button>
     <button data-tab="tone">🎵 聲調</button>
     <button data-tab="grammar">🧩 語法</button>
+    <button data-tab="trans">🔄 翻譯</button>
     <button data-tab="dialog">💬 對話</button>
     <button data-tab="fav">⭐ 收藏</button>
   </div>
@@ -598,7 +604,7 @@
         <button data-lv="3">🔴 高級</button>
         <button data-lv="all">全部</button>
       </div>
-      <input id="search" type="search" placeholder="搜詞彙（短詞）；貼成句文字（含空格）＝翻譯對照">
+      <input id="search" type="search" placeholder="搜索：粤文 / 粤拼 / 普通話，如「幾多錢」「gwai3」">
       <div class="mode-toggle">
         <button id="mBrowse" class="on">瀏覽</button>
         <button id="mFlash">閃卡複習</button>
@@ -611,18 +617,6 @@
       <div id="wrongBanner">
         📕 <b>錯題重溫模式</b>：只顯示答錯回爐或正確率低過一半嘅詞
         <button id="exitWrong">✕ 退出錯題模式</button>
-      </div>
-      <div id="transPanel">
-        <div class="tp-head">
-          <span>🔁 翻譯對照</span>
-          <button id="tpClose">✕ 收起</button>
-        </div>
-        <div class="tp-src" id="tpSrc"></div>
-        <div class="tp-sec-title">逐詞對照（離線，點詞卡可發聽）</div>
-        <div class="tp-words" id="tpWords"></div>
-        <div class="tp-tip" id="tpGrammar"></div>
-        <div class="tp-sec-title">地道整句（MyMemory 免費翻譯，唔使 Key）</div>
-        <div class="tp-mm" id="tpMM"></div>
       </div>
       <div class="chips" id="chips"></div>
       <div id="count"></div>
@@ -681,6 +675,24 @@
         <button id="gReplay">🔊 讀成句</button>
         <button id="gRestart">🔄 再嚟一輪</button>
       </div>
+    </div>
+  </div>
+
+  <div id="transArea">
+    <div class="tone-sec">
+      <h3>🔁 翻譯對照</h3>
+      <div class="desc">貼上想翻譯嘅句子（普通話或粵語都得，唔使加空格）。打字嗰陣下面會<b>即時離線逐詞對照</b>＋語法提示；撳「免費整句翻譯」用 MyMemory 開放 API 出地道譯文（免 Key，每日約 5000 字配額）。</div>
+      <textarea id="trInput" rows="3" placeholder="喺度貼句子…例如：他先走了，我还没吃饭"></textarea>
+      <div class="tr-ctrl">
+        <button class="mm-dir" id="trDir">方向：→ 粵語</button>
+        <button class="mm-go" id="trGo">🌐 免費整句翻譯</button>
+      </div>
+      <div class="tp-mm-result" id="trResult"></div>
+    </div>
+    <div class="tone-sec">
+      <h3>逐詞對照（離線，點詞卡可發聽）</h3>
+      <div class="tp-words" id="tpWords"></div>
+      <div class="tp-tip" id="tpGrammar"></div>
     </div>
   </div>
 
@@ -841,7 +853,6 @@ function pickDistractors(it,n){
   return res.slice(0,n);
 }
 function renderGrid(){
-  hideTransPanel();
   gridItems=filtered();
   const scope=allItems();
   const lvCount=[0,0,0];
@@ -1772,7 +1783,7 @@ $("#btnWrong").onclick=()=>{
   document.querySelectorAll("#lvbar button").forEach(x=>x.className="");
   const lvAll=document.querySelector('#lvbar button[data-lv="all"]');
   if(lvAll) lvAll.className="on";
-  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="grammar") ? "daily" : curTab;
+  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="grammar"||curTab==="trans") ? "daily" : curTab;
   if(curTab==="daily"||curTab==="work"||curTab==="fav"){ /* 保持 */ }
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   const tb=document.querySelector('#tabs button[data-tab="daily"]'); if(tb) tb.className="on";
@@ -1797,10 +1808,11 @@ $("#tabs").addEventListener("click",e=>{
   curTab=b.dataset.tab; curCat="all"; wrongOnly=false;
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   b.className="on";
-  const special = curTab==="dialog"||curTab==="tone"||curTab==="grammar";
+  const special = curTab==="dialog"||curTab==="tone"||curTab==="grammar"||curTab==="trans";
   $("#mainArea").style.display = special?"none":"block";
   $("#toneArea").style.display = curTab==="tone"?"block":"none";
   $("#grammarArea").style.display = curTab==="grammar"?"block":"none";
+  $("#transArea").style.display = curTab==="trans"?"block":"none";
   $("#dialogArea").style.display = curTab==="dialog"?"block":"none";
   $("#dailyArea").style.display="none";
   document.querySelector(".lvbar").style.display = special?"none":"flex";
@@ -1809,6 +1821,7 @@ $("#tabs").addEventListener("click",e=>{
     if(mode!=="browse") setMode("browse");
     if(curTab==="tone") initTone();
     if(curTab==="grammar") startGrammar();
+    if(curTab==="trans"){ const inp=$("#trInput"); if(inp) setTimeout(()=>inp.focus(),200); }
     if(curTab==="dialog") renderDialogs();
   }
   renderChips(); renderGrid(); renderDashboard();
@@ -1823,16 +1836,9 @@ $("#lvbar").addEventListener("click",e=>{
   renderGrid();
 });
 
-$("#search").addEventListener("input",e=>{
-  kw=e.target.value.trim();
-  if(/\s/.test(kw) && kw.replace(/\s/g,"").length>=2){
-    showTranslate(kw);
-  }else{
-    renderGrid();
-  }
-});
+$("#search").addEventListener("input",e=>{ kw=e.target.value.trim(); renderGrid(); });
 
-/* ---------- 翻譯對照（離線逐詞 + MyMemory 免費整句） ---------- */
+/* ---------- 翻譯對照（獨立翻譯區：離線逐詞即時 + MyMemory 免費整句） ---------- */
 const GRAMMAR_HINTS=[
  [/(还|還)?没|没有|沒有/,"「冇」＝沒有：冇錢。若是「還沒」用「未」：未食飯"],
  [/了/,"「咗」＝完成標記（句尾）：食咗飯＝吃了飯"],
@@ -1904,13 +1910,13 @@ function segmentText(text){
   return segs;
 }
 let mmDir="yue";
-function showTranslate(text){
-  ["chips","count","grid","loadMore"].forEach(id=>{const el=$("#"+id); if(el) el.style.display="none";});
-  $("#transPanel").style.display="block";
-  $("#tpSrc").textContent=text;
+let trTimer=null;
+function renderTrPanel(text){
+  const wordsBox=$("#tpWords");
+  const gBox=$("#tpGrammar");
+  if(!text){ wordsBox.innerHTML=""; gBox.innerHTML=""; return; }
   const segs=segmentText(text);
   const missN=segs.filter(s=>!s.it).length;
-  const wordsBox=$("#tpWords");
   let html="";
   segs.forEach(s=>{
     if(s.it){
@@ -1919,7 +1925,7 @@ function showTranslate(text){
       html+=`<span class="tp-miss" title="詞庫暫未有">${s.word}</span>`;
     }
   });
-  wordsBox.innerHTML=html + (missN?`<div class="tp-miss-wrap">⚠ 灰色刪除綫嘅 ${missN} 段詞庫未有，用下面嘅免費整句翻譯補位</div>`:"");
+  wordsBox.innerHTML=html + (missN?`<div class="tp-miss-wrap">⚠ 灰色刪除綫嘅 ${missN} 段詞庫未有，用上面嘅免費整句翻譯補位</div>`:"");
   wordsBox.querySelectorAll(".tp-word").forEach(el=>{
     el.onclick=()=>speak(el.dataset.y);
   });
@@ -1927,41 +1933,30 @@ function showTranslate(text){
   GRAMMAR_HINTS.forEach(h=>{
     try{ if(h[0].test(text)) hits.push(h[1]); }catch(e){}
   });
-  $("#tpGrammar").innerHTML= hits.length
+  gBox.innerHTML= hits.length
     ? hits.map(t=>`<div class="pd-item"><div class="pd-t">語法提示</div><div class="pd-d">${t}</div></div>`).join("")
     : `<div class="pd-item"><div class="pd-d">冇檢測到句式標記差異，詞序多數可以直譯</div></div>`;
-  const mmBox=$("#tpMM");
-  mmBox.innerHTML=`
-    <div class="tp-mm-btns">
-      <button class="mm-go" id="mmGo">🌐 免費整句翻譯</button>
-      <button class="mm-dir" id="mmDir">${mmDir==="yue"?"方向：→ 粵語":"方向：→ 普通話"}</button>
-    </div>
-    <div class="tp-mm-result" id="tpResult"></div>`;
-  $("#mmGo").onclick=()=>translateByMM(text);
-  $("#mmDir").onclick=()=>{
-    mmDir = mmDir==="yue" ? "zh" : "yue";
-    $("#mmDir").textContent = mmDir==="yue"?"方向：→ 粵語":"方向：→ 普通話";
-    $("#tpResult").style.display="none";
-  };
 }
-function hideTransPanel(){
-  $("#transPanel").style.display="none";
-  ["chips","count","grid","loadMore"].forEach(id=>{const el=$("#"+id); if(el) el.style.display="";});
-}
-$("#tpClose").onclick=()=>{
-  const s=$("#search");
-  s.value="";
-  kw="";
-  hideTransPanel();
-  renderGrid();
+$("#trInput").addEventListener("input",e=>{
+  clearTimeout(trTimer);
+  const v=e.target.value.trim();
+  trTimer=setTimeout(()=>renderTrPanel(v),300);
+});
+$("#trDir").onclick=()=>{
+  mmDir = mmDir==="yue" ? "zh" : "yue";
+  $("#trDir").textContent = mmDir==="yue"?"方向：→ 粵語":"方向：→ 普通話";
+  $("#trResult").style.display="none";
+};
+$("#trGo").onclick=()=>{
+  const t=$("#trInput").value.trim();
+  if(t) translateByMM(t);
 };
 function decodeEnt(s){
   return String(s||"").replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(Number(c)))
     .replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#39;/g,"'");
 }
 async function translateByMM(text){
-  const box=$("#tpResult");
-  if(!box) return;
+  const box=$("#trResult");
   box.style.display="block";
   box.innerHTML=`<div class="ta-loading">翻譯中…（MyMemory 免費服務）</div>`;
   const pair = mmDir==="yue" ? "zh-CN|yue" : "yue|zh-CN";
