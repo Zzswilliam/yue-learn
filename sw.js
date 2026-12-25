@@ -1,10 +1,11 @@
-const CACHE_NAME = "yue-learn-v6";
+const CACHE_NAME = "yue-learn-v7";
 const ASSETS = [
   "./",
   "./index.html",
   "./data.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./icon-180.png"
 ];
 
 self.addEventListener("install", e => {
