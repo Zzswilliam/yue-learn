@@ -228,53 +228,6 @@
     background:#fff; color:#9a3412; cursor:pointer; font-size:12px; font-family:inherit;
   }
   #wrongBanner button:hover{background:#9a3412; color:#fff;}
-  /* 翻譯對照面板 */
-  #transPanel{
-    display:none; background:var(--card); border:1px solid var(--line); border-radius:18px;
-    padding:20px 22px; margin-bottom:16px; box-shadow:var(--sh-sm);
-  }
-  .tp-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
-  .tp-head span{font-weight:800; font-size:15px;}
-  .tp-head button{
-    padding:5px 14px; border-radius:999px; border:1px solid var(--line);
-    background:#fff; cursor:pointer; font-size:12px; color:var(--sub); font-family:inherit;
-  }
-  .tp-head button:hover{color:var(--teal-dark); border-color:var(--teal);}
-  .tp-src{
-    background:var(--bg); border-radius:12px; padding:10px 16px;
-    font-size:16px; font-weight:700; margin-bottom:14px; line-height:1.6;
-  }
-  .tp-sec-title{font-size:11.5px; color:var(--faint); letter-spacing:1px; margin:12px 0 8px;}
-  .tp-words{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
-  .tp-word{
-    background:var(--teal-soft); border:1px solid var(--teal-line); border-radius:10px;
-    padding:6px 12px; cursor:pointer; transition:.15s; text-align:center;
-  }
-  .tp-word:hover{background:#cfeae5; transform:translateY(-2px);}
-  .tp-word .tw-man{font-size:12.5px; color:var(--sub);}
-  .tp-word .tw-yue{font-size:16.5px; font-weight:800; color:var(--teal-dark);}
-  .tp-word .tw-jyut{font-size:10.5px; color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace; display:block;}
-  .tp-miss{
-    color:var(--faint); font-size:15px; padding:4px 6px; border-radius:8px;
-    background:var(--bg); text-decoration:line-through dotted;
-  }
-  .tp-miss-wrap{font-size:11px; color:var(--bad); margin-top:2px;}
-  .tp-tip{display:flex; flex-direction:column; gap:6px; margin-top:6px;}
-  .tp-tip .pd-item{margin:0;}
-  .tp-ai{min-height:40px;}
-  .tp-ai-btn{
-    padding:10px 24px; border-radius:999px; border:none; background:var(--teal);
-    color:#fff; font-weight:700; cursor:pointer; font-size:14px; font-family:inherit;
-    box-shadow:0 4px 12px rgba(14,143,130,.35);
-  }
-  .tp-ai-btn:hover{filter:brightness(.95);}
-  .tp-ai-btn:disabled{background:var(--faint); cursor:default; box-shadow:none;}
-  .tp-ai-result{display:none; background:var(--bg); border-radius:12px; padding:14px 18px; line-height:1.8;}
-  .tp-ai-result .ta-row b{color:var(--teal-dark); margin-right:8px;}
-  .ta-yue{font-size:19px; font-weight:800;}
-  .ta-jyut{font-family:Consolas,"Microsoft JhengHei",monospace; font-size:12.5px; color:var(--teal);}
-  .ta-loading{color:var(--faint); font-size:13px; padding:6px 0;}
-  .tp-ai-note{font-size:12px; color:var(--sub); margin-top:8px;}
   /* 語法填空 */
   #grammarArea{display:none;}
   .g-sent{font-size:19px; font-weight:800; margin:14px 0 18px; line-height:1.7;}
@@ -456,72 +409,6 @@
   }
   .dlg-ctrl button:hover{background:var(--teal-soft); color:var(--teal-dark); border-color:var(--teal);}
   footer{text-align:center; font-size:12px; color:var(--faint); padding:26px 20px;}
-  /* ===== AI 陪練 ===== */
-  #aiArea{display:none;}
-  .ai-tip{
-    background:var(--teal-soft); border:1px dashed var(--teal); border-radius:14px;
-    font-size:12.5px; color:#0b5f56; padding:14px 18px; margin-bottom:16px; line-height:1.75;
-  }
-  .ai-setup{
-    background:var(--card); border:1px solid var(--line); border-radius:16px;
-    padding:18px 20px; margin-bottom:16px; box-shadow:var(--sh-sm);
-  }
-  .ai-setup-row{margin-bottom:12px;}
-  .ai-setup label{display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--sub);}
-  .ai-setup input{
-    padding:10px 13px; border:1px solid var(--line); border-radius:10px; font-size:14px; outline:none;
-    background:var(--bg); font-family:inherit;
-  }
-  .ai-setup input:focus{border-color:var(--teal); background:#fff;}
-  .ai-setup-btns{display:flex; gap:10px;}
-  .ai-setup-btns button{
-    padding:10px 24px; border-radius:999px; border:1px solid var(--line);
-    background:#fff; cursor:pointer; font-size:14px; font-family:inherit;
-  }
-  .ai-setup-btns button.primary{background:var(--teal); color:#fff; border-color:var(--teal); box-shadow:0 4px 12px rgba(14,143,130,.3);}
-  .ai-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;}
-  .ai-head h3{font-size:16.5px;}
-  .ai-head>div{display:flex; gap:8px;}
-  .ai-mini{
-    padding:6px 15px; border-radius:999px; border:1px solid var(--line);
-    background:#fff; cursor:pointer; font-size:12px; color:var(--sub); transition:.15s; font-family:inherit;
-  }
-  .ai-mini:hover{background:var(--teal-soft); color:var(--teal-dark); border-color:var(--teal);}
-  #aiChat{
-    background:var(--card); border:1px solid var(--line); border-radius:18px;
-    padding:18px; min-height:260px; max-height:55vh; overflow-y:auto; margin-bottom:12px;
-    box-shadow:var(--sh-sm);
-  }
-  .ai-msg{display:flex; margin:12px 0;}
-  .ai-msg.user{justify-content:flex-end;}
-  .ai-bubble{
-    max-width:86%; padding:11px 15px; border-radius:16px; font-size:14px; white-space:pre-wrap;
-  }
-  .ai-msg.user .ai-bubble{background:var(--teal); color:#fff; border-bottom-right-radius:5px; box-shadow:0 3px 10px rgba(14,143,130,.25);}
-  .ai-msg.bot .ai-bubble{background:var(--bg); border:1px solid var(--line); border-bottom-left-radius:5px;}
-  .ai-msg .who{font-size:11px; color:var(--faint); margin-bottom:2px;}
-  .ai-msg.user .who{text-align:right;}
-  .ai-loading{color:var(--faint); font-size:13px; padding:6px 0;}
-  .ai-quick{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
-  .ai-quick button{
-    padding:8px 15px; border-radius:999px; border:1px solid var(--orange);
-    background:var(--orange-soft); color:var(--orange); cursor:pointer; font-size:12.5px; transition:.15s; font-family:inherit;
-  }
-  .ai-quick button:hover{background:var(--orange); color:#fff; box-shadow:0 3px 10px rgba(217,119,6,.3);}
-  .ai-input{display:flex; gap:10px; align-items:flex-end;}
-  .ai-input textarea{
-    flex:1; padding:12px 15px; border:1px solid var(--line); border-radius:14px;
-    font-size:14px; font-family:inherit; resize:vertical; outline:none; background:var(--bg);
-  }
-  .ai-input textarea:focus{border-color:var(--teal); background:#fff;}
-  .ai-input button{
-    padding:12px 26px; border:none; border-radius:14px; background:var(--teal);
-    color:#fff; font-size:14px; cursor:pointer; font-weight:800; font-family:inherit;
-    box-shadow:0 4px 12px rgba(14,143,130,.35); transition:.15s;
-  }
-  .ai-input button:hover{transform:translateY(-1px);}
-  .ai-input button:disabled{background:var(--faint); cursor:default; transform:none; box-shadow:none;}
-  .ai-status{font-size:12px; color:var(--bad); margin-top:8px; min-height:18px;}
   /* ===== 響應式 ===== */
   @media (max-width:640px){
     header{padding:24px 14px 18px;}
@@ -581,7 +468,6 @@
     <button data-tab="tone">🎵 聲調</button>
     <button data-tab="grammar">🧩 語法</button>
     <button data-tab="dialog">💬 對話</button>
-    <button data-tab="ai">🤖 AI</button>
     <button data-tab="fav">⭐ 收藏</button>
   </div>
 
@@ -664,7 +550,7 @@
         <button data-lv="3">🔴 高級</button>
         <button data-lv="all">全部</button>
       </div>
-      <input id="search" type="search" placeholder="搜詞彙（短詞）；貼成句文字（含空格）＝翻譯對照">
+      <input id="search" type="search" placeholder="搜索：粤文 / 粤拼 / 普通話，如「幾多錢」「gwai3」「便宜」">
       <div class="mode-toggle">
         <button id="mBrowse" class="on">瀏覽</button>
         <button id="mFlash">閃卡複習</button>
@@ -677,18 +563,6 @@
       <div id="wrongBanner">
         📕 <b>錯題重溫模式</b>：只顯示答錯回爐或正確率低過一半嘅詞
         <button id="exitWrong">✕ 退出錯題模式</button>
-      </div>
-      <div id="transPanel">
-        <div class="tp-head">
-          <span>🔁 翻譯對照</span>
-          <button id="tpClose">✕ 收起</button>
-        </div>
-        <div class="tp-src" id="tpSrc"></div>
-        <div class="tp-sec-title">逐詞對照（點詞卡可發聽）</div>
-        <div class="tp-words" id="tpWords"></div>
-        <div class="tp-tip" id="tpGrammar"></div>
-        <div class="tp-sec-title">地道整句（AI 老師）</div>
-        <div class="tp-ai" id="tpAI"></div>
       </div>
       <div class="chips" id="chips"></div>
       <div id="count"></div>
@@ -753,39 +627,6 @@
   <div id="dialogArea">
     <div class="dlg-tip">共 <b id="dlgCount"></b> 段對話　·　點擊任何一句即可聽粵語發音，逐句跟讀效果最好</div>
     <div id="dlgList"></div>
-  </div>
-
-  <div id="aiArea">
-    <div class="ai-tip">接入 OpenAI 協議兼容嘅大模型，做你嘅一對一粵語陪練。<b>預設 DeepSeek——實測支援瀏覽器直連</b>（到 platform.deepseek.com 註冊即送體驗額度，之後費用極低）。💡 <b>零費用方案</b>：喺電腦雙擊 ai-bridge.bat 開住個轉發橋，地址填 <b>http://localhost:8743</b>、模型填 <b>glm-4-flash</b>、Key 用智譜嘅，就免費用智譜免費模型（限開橋嗰部電腦）。⚠ 智譜 API 唔允許瀏覽器跨域直連，所以要么經本機橋，要么用 DeepSeek。<b>設定只存本機</b>（localStorage），請求直接發去你填嘅服務，唔經任何第三方。</div>
-    <div class="ai-setup" id="aiSetup">
-      <div class="ai-setup-row"><label>API 地址（預設 DeepSeek；本機免費方案填 http://localhost:8743）<input id="aiUrl" placeholder="https://api.deepseek.com"></label></div>
-      <div class="ai-setup-row"><label>API Key（到 platform.deepseek.com 註冊創建，新戶有贈送額度）<input id="aiKey" type="password" placeholder="貼上你嘅 Key（唯一要填嘅嘢）"></label></div>
-      <div class="ai-setup-row"><label>模型名稱（deepseek-chat；深度思考用 deepseek-reasoner）<input id="aiModel" placeholder="deepseek-chat"></label></div>
-      <div class="ai-setup-btns">
-        <button id="aiSave" class="primary">保存設定</button>
-        <button id="aiHide">收起設定</button>
-      </div>
-    </div>
-    <div class="ai-head">
-      <h3>🤖 AI 粵語陪練</h3>
-      <div>
-        <button id="aiSettingsBtn" class="ai-mini">⚙️ 設定</button>
-        <button id="aiClearBtn" class="ai-mini">🗑️ 清空對話</button>
-      </div>
-    </div>
-    <div id="aiChat"></div>
-    <div class="ai-quick" id="aiQuick">
-      <button data-q="幫我將下面嘅普通話翻譯成地道粵語，畀粤文、粤拼同普通話對照：我想問下個項目進度係點？">粵譯：問項目進度</button>
-      <button data-q="我啱啱講咗一句粵語：「我聽日同你約咗上午」，請糾正我嘅粵語並解釋。">糾正我嘅粵語</button>
-      <button data-q="考我五條日常買菜講價嘅粵語，等我答完先畀答案。">考我日常用語</button>
-      <button data-q="考我五條政企通信運維場景嘅粵語（割接、報障、交維等），等我答完先畀答案。">考我通信術語</button>
-      <button data-q="扮演一個報障嘅政企客戶同我傾，全程用粵語，等我練應對。">模擬客戶對話</button>
-    </div>
-    <div class="ai-input">
-      <textarea id="aiInput" rows="2" placeholder="用普通話或者粵語打字都得…（Enter 發送，Shift+Enter 換行）"></textarea>
-      <button id="aiSend">發送</button>
-    </div>
-    <div class="ai-status" id="aiStatus"></div>
   </div>
 </div>
 
@@ -940,7 +781,6 @@ function pickDistractors(it,n){
   return res.slice(0,n);
 }
 function renderGrid(){
-  hideTransPanel();
   gridItems=filtered();
   const scope=allItems();
   const lvCount=[0,0,0];
@@ -1871,7 +1711,7 @@ $("#btnWrong").onclick=()=>{
   document.querySelectorAll("#lvbar button").forEach(x=>x.className="");
   const lvAll=document.querySelector('#lvbar button[data-lv="all"]');
   if(lvAll) lvAll.className="on";
-  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="ai"||curTab==="grammar") ? "daily" : curTab;
+  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="grammar") ? "daily" : curTab;
   if(curTab==="daily"||curTab==="work"||curTab==="fav"){ /* 保持 */ }
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   const tb=document.querySelector('#tabs button[data-tab="daily"]'); if(tb) tb.className="on";
@@ -1879,7 +1719,6 @@ $("#btnWrong").onclick=()=>{
   $("#mainArea").style.display="block";
   $("#toneArea").style.display="none";
   $("#dialogArea").style.display="none";
-  $("#aiArea").style.display="none";
   document.querySelector(".lvbar").style.display="flex";
   document.querySelector(".toolbar").style.display="flex";
   setMode("browse");
@@ -1897,12 +1736,11 @@ $("#tabs").addEventListener("click",e=>{
   curTab=b.dataset.tab; curCat="all"; wrongOnly=false;
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   b.className="on";
-  const special = curTab==="dialog"||curTab==="tone"||curTab==="ai"||curTab==="grammar";
+  const special = curTab==="dialog"||curTab==="tone"||curTab==="grammar";
   $("#mainArea").style.display = special?"none":"block";
   $("#toneArea").style.display = curTab==="tone"?"block":"none";
   $("#grammarArea").style.display = curTab==="grammar"?"block":"none";
   $("#dialogArea").style.display = curTab==="dialog"?"block":"none";
-  $("#aiArea").style.display = curTab==="ai"?"block":"none";
   $("#dailyArea").style.display="none";
   document.querySelector(".lvbar").style.display = special?"none":"flex";
   document.querySelector(".toolbar").style.display = special?"none":"flex";
@@ -1911,7 +1749,6 @@ $("#tabs").addEventListener("click",e=>{
     if(curTab==="tone") initTone();
     if(curTab==="grammar") startGrammar();
     if(curTab==="dialog") renderDialogs();
-    if(curTab==="ai") initAi();
   }
   renderChips(); renderGrid(); renderDashboard();
 });
@@ -1925,318 +1762,7 @@ $("#lvbar").addEventListener("click",e=>{
   renderGrid();
 });
 
-$("#search").addEventListener("input",e=>{
-  kw=e.target.value.trim();
-  if(/\s/.test(kw) && kw.replace(/\s/g,"").length>=2){
-    showTranslate(kw);
-  }else{
-    renderGrid();
-  }
-});
-
-/* ---------- 翻譯對照（混合式：離線逐詞 + AI 整句） ---------- */
-const GRAMMAR_HINTS=[
- [/(还|還)?没|没有|沒有/,"「冇」＝沒有：冇錢。若是「還沒」用「未」：未食飯"],
- [/了/,"「咗」＝完成標記（句尾）：食咗飯＝吃了飯"],
- [/正在|现在.*在/,"「緊」＝進行標記：佢打緊電話＝他正在打電話"],
- [/(?<![一二三四五六七八九十])先/,"「先」放句尾：你行先＝你先走"],
- [/别|不要|不用/,"「唔好／唔使」：唔好走＝別走；唔使客氣＝不用客氣"],
- [/给|給/,"「俾」＋物＋人：俾支水我＝給我瓶水"],
- [/和|跟|与|與/,"「同」：同佢傾＝跟他聊"],
- [/什么|什麼|啥/,"「咩／乜嘢」：食咩＝吃什麼"],
- [/的|的話/,"「嘅」＝的：我嘅書。句末「的話」講「嘅話」"],
- [/是|都是|就是/,"「係」：呢個係我嘅＝這是我的"],
- [/(在|在哪|在哪里)/,"「喺」＝在（地點）：喺屋企＝在家；喺邊度＝在哪裡"],
- [/多少/,"「幾多」：幾多錢＝多少錢"],
- [/为什么|為什麼/,"「點解」＝為什麼"],
- [/怎么|怎樣|怎么办/,"「點樣／點」＝怎麼；點算＝怎麼辦"],
- [/现在|現在/,"「而家」＝現在"],
- [/知道/,"「知」＝知道（單字夠）：我知喇"],
- [/可以/,"「得」：去得＝可以去；得唔得＝行不行"],
- [/不/,"「唔」：唔好、唔使、唔啱"],
- [/这个|那个|這裡|那裡|这里/,"「呢個／嗰個／呢度／嗰度」"],
- [/时候|時候/,"「時候」照用；「嗰陣」＝那時"],
- [/等/,"「等陣／等吓」＝等一下"]
-];
-let transDict=null;
-function buildTransDict(){
-  if(transDict) return transDict;
-  transDict=new Map();
-  DATA.forEach(c=>c.items.forEach(it=>{
-    const words=new Set();
-    const clean=s=>String(s||"").replace(/[（）()？！?。，,、·]/g,"").trim();
-    [clean(it.m),...clean(it.m).split("／"),...clean(it.m).split("/"),clean(it.y),...clean(it.y).split("／")].forEach(t=>{
-      t=t.trim();
-      if(t && t.length<=10 && !/[？?？]/.test(t)) words.add(t);
-    });
-    words.forEach(w=>{ if(!transDict.has(w)) transDict.set(w,{...it,cat:c}); });
-  }));
-  if(typeof TRANS_BASE!=="undefined"){
-    TRANS_BASE.forEach(t=>{
-      const clean=s=>String(s||"").replace(/[（）()]/g,"").trim();
-      [t.y,...clean(t.m).split("／")].forEach(w=>{
-        w=w.trim();
-        if(w && w.length<=10 && !transDict.has(w)) transDict.set(w,{y:t.y,j:t.j,m:t.m,n:t.n||"",cat:{id:"base",name:"基礎"}});
-      });
-    });
-  }
-  return transDict;
-}
-function segmentText(text){
-  const dict=buildTransDict();
-  const segs=[]; let i=0;
-  while(i<text.length){
-    if(/\s/.test(text[i])){ i++; continue; }
-    let hit=null;
-    for(let L=Math.min(10,text.length-i);L>=1;L--){
-      const w=text.slice(i,i+L);
-      if(dict.has(w)){ hit={word:w,it:dict.get(w),len:L}; break; }
-    }
-    if(hit){ segs.push(hit); i+=hit.len; continue; }
-    let j=i, buf="";
-    while(j<text.length && !/\s/.test(text[j])){
-      let any=false;
-      for(let k=Math.min(10,text.length-j);k>=1;k--){ if(dict.has(text.slice(j,j+k))){any=true;break;} }
-      if(any) break;
-      buf+=text[j]; j++;
-    }
-    if(buf) segs.push({word:buf,it:null,len:buf.length});
-    i=j;
-  }
-  return segs;
-}
-function showTranslate(text){
-  try{aiCfg=JSON.parse(localStorage.getItem("yue-ai")||"{}")||aiCfg;}catch(e){}
-  ["chips","count","grid","loadMore"].forEach(id=>{const el=$("#"+id); if(el) el.style.display="none";});
-  $("#transPanel").style.display="block";
-  $("#tpSrc").textContent=text;
-  const segs=segmentText(text);
-  const missN=segs.filter(s=>!s.it).length;
-  const wordsBox=$("#tpWords");
-  wordsBox.innerHTML="";
-  let html="";
-  segs.forEach(s=>{
-    if(s.it){
-      html+=`<span class="tp-word" data-y="${s.it.y}" title="點擊發音"><div class="tw-man">${s.word}</div><div class="tw-yue">${s.it.y}</div><small class="tw-jyut">${s.it.j}</small></span>`;
-    }else{
-      html+=`<span class="tp-miss" title="詞庫暫未有">${s.word}</span>`;
-    }
-  });
-  wordsBox.innerHTML=html + (missN?`<div class="tp-miss-wrap">⚠ 灰色刪除綫嘅 ${missN} 段詞庫未有，可用 AI 整句翻譯補位</div>`:"");
-  wordsBox.querySelectorAll(".tp-word").forEach(el=>{
-    el.onclick=()=>speak(el.dataset.y);
-  });
-  const hits=[];
-  GRAMMAR_HINTS.forEach(h=>{
-    try{ if(h[0].test(text)) hits.push(h[1]); }catch(e){}
-  });
-  $("#tpGrammar").innerHTML= hits.length
-    ? hits.map(t=>`<div class="pd-item"><div class="pd-t">語法提示</div><div class="pd-d">${t}</div></div>`).join("")
-    : `<div class="pd-item"><div class="pd-d">冇檢測到句式標記差異，詞序多數可以直譯</div></div>`;
-  const aiBox=$("#tpAI");
-  const hasKey=aiCfg.url&&aiCfg.key&&aiCfg.model;
-  aiBox.innerHTML = hasKey
-    ? `<button class="tp-ai-btn" id="tpAsk">🌐 問 AI 老師地道講法</button><div class="tp-ai-result" id="tpResult"></div>`
-    : `<button class="tp-ai-btn" id="tpGoAI">⚙️ 去 AI 頁籤配 Key（DeepSeek 註冊送額度），就有地道整句翻譯</button>`;
-  if(hasKey){
-    $("#tpAsk").onclick=()=>translateByAI(text);
-  }else{
-    $("#tpGoAI").onclick=()=>{
-      document.querySelector('#tabs button[data-tab="ai"]').click();
-    };
-  }
-}
-function hideTransPanel(){
-  $("#transPanel").style.display="none";
-  ["chips","count","grid","loadMore"].forEach(id=>{const el=$("#"+id); if(el) el.style.display="";});
-}
-$("#tpClose").onclick=()=>{
-  const s=$("#search");
-  s.value="";
-  kw="";
-  hideTransPanel();
-  renderGrid();
-};
-function parseAIReply(reply){
-  const rows=[];
-  [["【粤文】","ta-yue"],["【粤拼】","ta-jyut"],["【普通話】",""],["【語法點】",""]].forEach(pair=>{
-    const m=reply.split(pair[0]);
-    if(m.length>1){
-      let val=m[1].split("【")[0].replace(/\n+/g," ").trim();
-      if(val) rows.push({label:pair[0].replace(/[【】]/g,""),val:val,cls:pair[1]});
-    }
-  });
-  return rows;
-}
-async function translateByAI(text){
-  const btn=$("#tpAsk"); const box=$("#tpResult");
-  if(!btn||!box) return;
-  btn.disabled=true; btn.textContent="AI 老師諗緊…";
-  box.style.display="none";
-  box.innerHTML=`<div class="ta-loading">翻譯中…</div>`;
-  box.style.display="block";
-  const sys="你係粵語翻譯老師。將用戶輸入嘅普通話（或書面語）翻譯成地道粵語，嚴格按以下四行格式輸出，行首標籤固定，不要輸出其他內容：\n【粤文】地道粵語句子\n【粤拼】整句 Jyutping\n【普通話】對照普通話\n【語法點】一句話指出同普通話最大嘅差別";
-  try{
-    const res=await fetch(aiCfg.url+"/chat/completions",{
-      method:"POST",
-      headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+aiCfg.key },
-      body:JSON.stringify({
-        model:aiCfg.model,
-        messages:[{role:"system",content:sys},{role:"user",content:text}],
-        temperature:0.3
-      })
-    });
-    if(!res.ok){
-      const t=await res.text().catch(()=>"");
-      throw new Error(`HTTP ${res.status}${t?"："+t.slice(0,100):""}`);
-    }
-    const data=await res.json();
-    const reply=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"(空回覆)";
-    const rows=parseAIReply(reply);
-    box.innerHTML= rows.length
-      ? rows.map(r=>`<div class="ta-row ${r.cls||""}"><b>${r.label}</b>${r.val}</div>`).join("")
-        + `<div class="tp-ai-note">想要跟讀／糾錯，就喺 AI 頁籤繼續傾</div>`
-      : `<div class="ta-row">${reply}</div>`;
-    const yueRow=box.querySelector(".ta-yue");
-    if(yueRow){
-      yueRow.style.cursor="pointer"; yueRow.title="點擊發音";
-      yueRow.onclick=()=>speak(yueRow.textContent.replace("粤文","").trim());
-    }
-  }catch(err){
-    const msg=String(err&&err.message||err);
-    box.innerHTML=`<div class="ta-row" style="color:var(--bad)">✖ ${/Failed to fetch|NetworkError/i.test(msg)?"連接失敗（網絡或 CORS）":msg}</div>`;
-  }finally{
-    btn.disabled=false; btn.textContent="🌐 問 AI 老師地道講法";
-  }
-}
-
-/* ---------- AI 陪練 ---------- */
-const AI_SYSTEM_PROMPT = "你係一位資深粵語（廣東話）老師，專幫普通話母語者學粵語。規則：1) 用繁體中文回覆；2) 涉及粵語發音時附粵拼 Jyutping；3) 糾正用戶粵語錯誤時，先指出錯處，再畀正確講法（粤文＋粤拼＋普通話對照）；4) 解釋淺白，例句貼近廣東生活同政企通信運維（裝機、報障、割接、交維、客戶溝通）場景；5) 用戶打普通話嗰陣，答返地道粵語講法；6) 用戶想練嘅時候，扮演對手角色（例如報障客戶）同佢傾。";
-let aiCfg={url:"",key:"",model:""};
-try{aiCfg=JSON.parse(localStorage.getItem("yue-ai")||'{"url":"","key":"","model":""}')}catch(e){aiCfg={url:"",key:"",model:""}}
-let aiMsgs=[];
-try{aiMsgs=JSON.parse(localStorage.getItem("yue-aichat")||"[]")}catch(e){aiMsgs=[]}
-const saveAiCfg=()=>localStorage.setItem("yue-ai",JSON.stringify(aiCfg));
-const saveAiMsgs=()=>localStorage.setItem("yue-aichat",JSON.stringify(aiMsgs.slice(-60)));
-
-const AI_DEFAULT_URL="https://api.deepseek.com";
-const AI_DEFAULT_MODEL="deepseek-chat";
-function aiFillForm(){
-  $("#aiUrl").value=aiCfg.url||AI_DEFAULT_URL;
-  $("#aiKey").value=aiCfg.key||"";
-  $("#aiModel").value=aiCfg.model||AI_DEFAULT_MODEL;
-}
-function renderAiChat(){
-  const box=$("#aiChat");
-  box.innerHTML="";
-  if(!aiMsgs.length){
-    box.innerHTML=`<div class="ai-loading">仲未有對話。填好設定之後，可以直接㩒下面嘅快捷指令開始練習。</div>`;
-    return;
-  }
-  aiMsgs.forEach(m=>{
-    const row=document.createElement("div");
-    row.className="ai-msg "+(m.role==="user"?"user":"bot");
-    row.innerHTML=`<div style="display:flex;flex-direction:column;max-width:86%">
-      <div class="who">${m.role==="user"?"我":"AI 老師"}</div>
-      <div class="ai-bubble"></div>
-    </div>`;
-    row.querySelector(".ai-bubble").textContent=m.content;
-    box.appendChild(row);
-  });
-  box.scrollTop=box.scrollHeight;
-}
-$("#aiSettingsBtn").onclick=()=>{$("#aiSetup").style.display="block"; aiFillForm();};
-$("#aiHide").onclick=()=>{$("#aiSetup").style.display="none";};
-$("#aiSave").onclick=()=>{
-  aiCfg.url=$("#aiUrl").value.trim().replace(/\/+$/,"");
-  aiCfg.key=$("#aiKey").value.trim();
-  aiCfg.model=$("#aiModel").value.trim();
-  saveAiCfg();
-  $("#aiSetup").style.display="none";
-  $("#aiStatus").textContent="";
-  if(!aiCfg.url||!aiCfg.key||!aiCfg.model){
-    $("#aiStatus").textContent="⚠ 未填齊 API 地址、Key 同模型名，AI 陪練未啟用。";
-  }
-};
-$("#aiClearBtn").onclick=()=>{
-  aiMsgs=[]; saveAiMsgs(); renderAiChat();
-};
-
-async function aiSend(text){
-  text=(text||"").trim();
-  if(!text) return;
-  if(!aiCfg.url||!aiCfg.key||!aiCfg.model){
-    $("#aiSetup").style.display="block"; aiFillForm();
-    $("#aiStatus").textContent="⚠ 請先填好 API 地址、API Key 同模型名稱。";
-    return;
-  }
-  $("#aiStatus").textContent="";
-  aiMsgs.push({role:"user",content:text});
-  saveAiMsgs(); renderAiChat();
-  const btn=$("#aiSend"); btn.disabled=true; btn.textContent="諗緊…";
-  const box=$("#aiChat");
-  const loadRow=document.createElement("div");
-  loadRow.className="ai-msg bot";
-  loadRow.innerHTML=`<div class="ai-loading">AI 老師打緊字…</div>`;
-  box.appendChild(loadRow); box.scrollTop=box.scrollHeight;
-  try{
-    const res=await fetch(aiCfg.url+"/chat/completions",{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Authorization":"Bearer "+aiCfg.key
-      },
-      body:JSON.stringify({
-        model:aiCfg.model,
-        messages:[{role:"system",content:AI_SYSTEM_PROMPT},...aiMsgs.slice(-40)],
-        temperature:0.6
-      })
-    });
-    if(!res.ok){
-      const t=await res.text().catch(()=> "");
-      throw new Error(`HTTP ${res.status}${t?"："+t.slice(0,120):""}`);
-    }
-    const data=await res.json();
-    const reply=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"(空回覆)";
-    aiMsgs.push({role:"assistant",content:reply});
-    saveAiMsgs(); renderAiChat();
-  }catch(err){
-    loadRow.remove();
-    const msg=String(err&&err.message||err);
-    if(/Failed to fetch|NetworkError|load failed/i.test(msg)){
-      $("#aiStatus").textContent="✖ 連接失敗：檢查 API 地址是否啱、網絡是否通。若地址正確但仍失敗，多數係該服務不允許瀏覽器直連（CORS），請換支援瀏覽器直連嘅服務或自建代理。";
-    }else if(/HTTP 401|403/.test(msg)){
-      $("#aiStatus").textContent="✖ API Key 無效或無權限："+msg;
-    }else{
-      $("#aiStatus").textContent="✖ 出錯："+msg;
-    }
-  }finally{
-    btn.disabled=false; btn.textContent="發送";
-  }
-}
-$("#aiSend").onclick=()=>{
-  const t=$("#aiInput").value;
-  $("#aiInput").value="";
-  aiSend(t);
-};
-$("#aiInput").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&!e.shiftKey){
-    e.preventDefault();
-    const t=$("#aiInput").value;
-    $("#aiInput").value="";
-    aiSend(t);
-  }
-});
-$("#aiQuick").addEventListener("click",e=>{
-  const b=e.target.closest("button[data-q]"); if(!b) return;
-  aiSend(b.dataset.q);
-});
-function initAi(){
-  aiFillForm();
-  if(aiCfg.url&&aiCfg.key&&aiCfg.model){$("#aiSetup").style.display="none";}
-  else{$("#aiSetup").style.display="block";}
-  renderAiChat();
-}
+$("#search").addEventListener("input",e=>{ kw=e.target.value.trim(); renderGrid(); });
 
 /* ---------- PWA ---------- */
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
