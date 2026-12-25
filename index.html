@@ -228,6 +228,53 @@
     background:#fff; color:#9a3412; cursor:pointer; font-size:12px; font-family:inherit;
   }
   #wrongBanner button:hover{background:#9a3412; color:#fff;}
+  /* 翻譯對照面板 */
+  #transPanel{
+    display:none; background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px 22px; margin-bottom:16px; box-shadow:var(--sh-sm);
+  }
+  .tp-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .tp-head span{font-weight:800; font-size:15px;}
+  .tp-head button{
+    padding:5px 14px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; font-size:12px; color:var(--sub); font-family:inherit;
+  }
+  .tp-head button:hover{color:var(--teal-dark); border-color:var(--teal);}
+  .tp-src{
+    background:var(--bg); border-radius:12px; padding:10px 16px;
+    font-size:16px; font-weight:700; margin-bottom:14px; line-height:1.6;
+  }
+  .tp-sec-title{font-size:11.5px; color:var(--faint); letter-spacing:1px; margin:12px 0 8px;}
+  .tp-words{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+  .tp-word{
+    background:var(--teal-soft); border:1px solid var(--teal-line); border-radius:10px;
+    padding:6px 12px; cursor:pointer; transition:.15s; text-align:center;
+  }
+  .tp-word:hover{background:#cfeae5; transform:translateY(-2px);}
+  .tp-word .tw-man{font-size:12.5px; color:var(--sub);}
+  .tp-word .tw-yue{font-size:16.5px; font-weight:800; color:var(--teal-dark);}
+  .tp-word .tw-jyut{font-size:10.5px; color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace; display:block;}
+  .tp-miss{
+    color:var(--faint); font-size:15px; padding:4px 6px; border-radius:8px;
+    background:var(--bg); text-decoration:line-through dotted;
+  }
+  .tp-miss-wrap{font-size:11px; color:var(--bad); margin-top:2px;}
+  .tp-tip{display:flex; flex-direction:column; gap:6px; margin-top:6px;}
+  .tp-tip .pd-item{margin:0;}
+  .tp-ai{min-height:40px;}
+  .tp-ai-btn{
+    padding:10px 24px; border-radius:999px; border:none; background:var(--teal);
+    color:#fff; font-weight:700; cursor:pointer; font-size:14px; font-family:inherit;
+    box-shadow:0 4px 12px rgba(14,143,130,.35);
+  }
+  .tp-ai-btn:hover{filter:brightness(.95);}
+  .tp-ai-btn:disabled{background:var(--faint); cursor:default; box-shadow:none;}
+  .tp-ai-result{display:none; background:var(--bg); border-radius:12px; padding:14px 18px; line-height:1.8;}
+  .tp-ai-result .ta-row b{color:var(--teal-dark); margin-right:8px;}
+  .ta-yue{font-size:19px; font-weight:800;}
+  .ta-jyut{font-family:Consolas,"Microsoft JhengHei",monospace; font-size:12.5px; color:var(--teal);}
+  .ta-loading{color:var(--faint); font-size:13px; padding:6px 0;}
+  .tp-ai-note{font-size:12px; color:var(--sub); margin-top:8px;}
   /* 語法填空 */
   #grammarArea{display:none;}
   .g-sent{font-size:19px; font-weight:800; margin:14px 0 18px; line-height:1.7;}
@@ -617,7 +664,7 @@
         <button data-lv="3">🔴 高級</button>
         <button data-lv="all">全部</button>
       </div>
-      <input id="search" type="search" placeholder="搜索：粤文 / 粤拼 / 普通話，如「幾多錢」「gwai3」">
+      <input id="search" type="search" placeholder="搜詞彙（短詞）；貼成句文字（含空格）＝翻譯對照">
       <div class="mode-toggle">
         <button id="mBrowse" class="on">瀏覽</button>
         <button id="mFlash">閃卡複習</button>
@@ -630,6 +677,18 @@
       <div id="wrongBanner">
         📕 <b>錯題重溫模式</b>：只顯示答錯回爐或正確率低過一半嘅詞
         <button id="exitWrong">✕ 退出錯題模式</button>
+      </div>
+      <div id="transPanel">
+        <div class="tp-head">
+          <span>🔁 翻譯對照</span>
+          <button id="tpClose">✕ 收起</button>
+        </div>
+        <div class="tp-src" id="tpSrc"></div>
+        <div class="tp-sec-title">逐詞對照（點詞卡可發聽）</div>
+        <div class="tp-words" id="tpWords"></div>
+        <div class="tp-tip" id="tpGrammar"></div>
+        <div class="tp-sec-title">地道整句（AI 老師）</div>
+        <div class="tp-ai" id="tpAI"></div>
       </div>
       <div class="chips" id="chips"></div>
       <div id="count"></div>
@@ -881,6 +940,7 @@ function pickDistractors(it,n){
   return res.slice(0,n);
 }
 function renderGrid(){
+  hideTransPanel();
   gridItems=filtered();
   const scope=allItems();
   const lvCount=[0,0,0];
@@ -1865,7 +1925,190 @@ $("#lvbar").addEventListener("click",e=>{
   renderGrid();
 });
 
-$("#search").addEventListener("input",e=>{ kw=e.target.value.trim(); renderGrid(); });
+$("#search").addEventListener("input",e=>{
+  kw=e.target.value.trim();
+  if(/\s/.test(kw) && kw.replace(/\s/g,"").length>=2){
+    showTranslate(kw);
+  }else{
+    renderGrid();
+  }
+});
+
+/* ---------- 翻譯對照（混合式：離線逐詞 + AI 整句） ---------- */
+const GRAMMAR_HINTS=[
+ [/(还|還)?没|没有|沒有/,"「冇」＝沒有：冇錢。若是「還沒」用「未」：未食飯"],
+ [/了/,"「咗」＝完成標記（句尾）：食咗飯＝吃了飯"],
+ [/正在|现在.*在/,"「緊」＝進行標記：佢打緊電話＝他正在打電話"],
+ [/(?<![一二三四五六七八九十])先/,"「先」放句尾：你行先＝你先走"],
+ [/别|不要|不用/,"「唔好／唔使」：唔好走＝別走；唔使客氣＝不用客氣"],
+ [/给|給/,"「俾」＋物＋人：俾支水我＝給我瓶水"],
+ [/和|跟|与|與/,"「同」：同佢傾＝跟他聊"],
+ [/什么|什麼|啥/,"「咩／乜嘢」：食咩＝吃什麼"],
+ [/的|的話/,"「嘅」＝的：我嘅書。句末「的話」講「嘅話」"],
+ [/是|都是|就是/,"「係」：呢個係我嘅＝這是我的"],
+ [/(在|在哪|在哪里)/,"「喺」＝在（地點）：喺屋企＝在家；喺邊度＝在哪裡"],
+ [/多少/,"「幾多」：幾多錢＝多少錢"],
+ [/为什么|為什麼/,"「點解」＝為什麼"],
+ [/怎么|怎樣|怎么办/,"「點樣／點」＝怎麼；點算＝怎麼辦"],
+ [/现在|現在/,"「而家」＝現在"],
+ [/知道/,"「知」＝知道（單字夠）：我知喇"],
+ [/可以/,"「得」：去得＝可以去；得唔得＝行不行"],
+ [/不/,"「唔」：唔好、唔使、唔啱"],
+ [/这个|那个|這裡|那裡|这里/,"「呢個／嗰個／呢度／嗰度」"],
+ [/时候|時候/,"「時候」照用；「嗰陣」＝那時"],
+ [/等/,"「等陣／等吓」＝等一下"]
+];
+let transDict=null;
+function buildTransDict(){
+  if(transDict) return transDict;
+  transDict=new Map();
+  DATA.forEach(c=>c.items.forEach(it=>{
+    const words=new Set();
+    const clean=s=>String(s||"").replace(/[（）()？！?。，,、·]/g,"").trim();
+    [clean(it.m),...clean(it.m).split("／"),...clean(it.m).split("/"),clean(it.y),...clean(it.y).split("／")].forEach(t=>{
+      t=t.trim();
+      if(t && t.length<=10 && !/[？?？]/.test(t)) words.add(t);
+    });
+    words.forEach(w=>{ if(!transDict.has(w)) transDict.set(w,{...it,cat:c}); });
+  }));
+  if(typeof TRANS_BASE!=="undefined"){
+    TRANS_BASE.forEach(t=>{
+      const clean=s=>String(s||"").replace(/[（）()]/g,"").trim();
+      [t.y,...clean(t.m).split("／")].forEach(w=>{
+        w=w.trim();
+        if(w && w.length<=10 && !transDict.has(w)) transDict.set(w,{y:t.y,j:t.j,m:t.m,n:t.n||"",cat:{id:"base",name:"基礎"}});
+      });
+    });
+  }
+  return transDict;
+}
+function segmentText(text){
+  const dict=buildTransDict();
+  const segs=[]; let i=0;
+  while(i<text.length){
+    if(/\s/.test(text[i])){ i++; continue; }
+    let hit=null;
+    for(let L=Math.min(10,text.length-i);L>=1;L--){
+      const w=text.slice(i,i+L);
+      if(dict.has(w)){ hit={word:w,it:dict.get(w),len:L}; break; }
+    }
+    if(hit){ segs.push(hit); i+=hit.len; continue; }
+    let j=i, buf="";
+    while(j<text.length && !/\s/.test(text[j])){
+      let any=false;
+      for(let k=Math.min(10,text.length-j);k>=1;k--){ if(dict.has(text.slice(j,j+k))){any=true;break;} }
+      if(any) break;
+      buf+=text[j]; j++;
+    }
+    if(buf) segs.push({word:buf,it:null,len:buf.length});
+    i=j;
+  }
+  return segs;
+}
+function showTranslate(text){
+  try{aiCfg=JSON.parse(localStorage.getItem("yue-ai")||"{}")||aiCfg;}catch(e){}
+  ["chips","count","grid","loadMore"].forEach(id=>{const el=$("#"+id); if(el) el.style.display="none";});
+  $("#transPanel").style.display="block";
+  $("#tpSrc").textContent=text;
+  const segs=segmentText(text);
+  const missN=segs.filter(s=>!s.it).length;
+  const wordsBox=$("#tpWords");
+  wordsBox.innerHTML="";
+  let html="";
+  segs.forEach(s=>{
+    if(s.it){
+      html+=`<span class="tp-word" data-y="${s.it.y}" title="點擊發音"><div class="tw-man">${s.word}</div><div class="tw-yue">${s.it.y}</div><small class="tw-jyut">${s.it.j}</small></span>`;
+    }else{
+      html+=`<span class="tp-miss" title="詞庫暫未有">${s.word}</span>`;
+    }
+  });
+  wordsBox.innerHTML=html + (missN?`<div class="tp-miss-wrap">⚠ 灰色刪除綫嘅 ${missN} 段詞庫未有，可用 AI 整句翻譯補位</div>`:"");
+  wordsBox.querySelectorAll(".tp-word").forEach(el=>{
+    el.onclick=()=>speak(el.dataset.y);
+  });
+  const hits=[];
+  GRAMMAR_HINTS.forEach(h=>{
+    try{ if(h[0].test(text)) hits.push(h[1]); }catch(e){}
+  });
+  $("#tpGrammar").innerHTML= hits.length
+    ? hits.map(t=>`<div class="pd-item"><div class="pd-t">語法提示</div><div class="pd-d">${t}</div></div>`).join("")
+    : `<div class="pd-item"><div class="pd-d">冇檢測到句式標記差異，詞序多數可以直譯</div></div>`;
+  const aiBox=$("#tpAI");
+  const hasKey=aiCfg.url&&aiCfg.key&&aiCfg.model;
+  aiBox.innerHTML = hasKey
+    ? `<button class="tp-ai-btn" id="tpAsk">🌐 問 AI 老師地道講法</button><div class="tp-ai-result" id="tpResult"></div>`
+    : `<button class="tp-ai-btn" id="tpGoAI">⚙️ 去 AI 頁籤配免費 Key，就有地道整句翻譯</button>`;
+  if(hasKey){
+    $("#tpAsk").onclick=()=>translateByAI(text);
+  }else{
+    $("#tpGoAI").onclick=()=>{
+      document.querySelector('#tabs button[data-tab="ai"]').click();
+    };
+  }
+}
+function hideTransPanel(){
+  $("#transPanel").style.display="none";
+  ["chips","count","grid","loadMore"].forEach(id=>{const el=$("#"+id); if(el) el.style.display="";});
+}
+$("#tpClose").onclick=()=>{
+  const s=$("#search");
+  s.value="";
+  kw="";
+  hideTransPanel();
+  renderGrid();
+};
+function parseAIReply(reply){
+  const rows=[];
+  [["【粤文】","ta-yue"],["【粤拼】","ta-jyut"],["【普通話】",""],["【語法點】",""]].forEach(pair=>{
+    const m=reply.split(pair[0]);
+    if(m.length>1){
+      let val=m[1].split("【")[0].replace(/\n+/g," ").trim();
+      if(val) rows.push({label:pair[0].replace(/[【】]/g,""),val:val,cls:pair[1]});
+    }
+  });
+  return rows;
+}
+async function translateByAI(text){
+  const btn=$("#tpAsk"); const box=$("#tpResult");
+  if(!btn||!box) return;
+  btn.disabled=true; btn.textContent="AI 老師諗緊…";
+  box.style.display="none";
+  box.innerHTML=`<div class="ta-loading">翻譯中…</div>`;
+  box.style.display="block";
+  const sys="你係粵語翻譯老師。將用戶輸入嘅普通話（或書面語）翻譯成地道粵語，嚴格按以下四行格式輸出，行首標籤固定，不要輸出其他內容：\n【粤文】地道粵語句子\n【粤拼】整句 Jyutping\n【普通話】對照普通話\n【語法點】一句話指出同普通話最大嘅差別";
+  try{
+    const res=await fetch(aiCfg.url+"/chat/completions",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+aiCfg.key },
+      body:JSON.stringify({
+        model:aiCfg.model,
+        messages:[{role:"system",content:sys},{role:"user",content:text}],
+        temperature:0.3
+      })
+    });
+    if(!res.ok){
+      const t=await res.text().catch(()=>"");
+      throw new Error(`HTTP ${res.status}${t?"："+t.slice(0,100):""}`);
+    }
+    const data=await res.json();
+    const reply=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"(空回覆)";
+    const rows=parseAIReply(reply);
+    box.innerHTML= rows.length
+      ? rows.map(r=>`<div class="ta-row ${r.cls||""}"><b>${r.label}</b>${r.val}</div>`).join("")
+        + `<div class="tp-ai-note">想要跟讀／糾錯，就喺 AI 頁籤繼續傾</div>`
+      : `<div class="ta-row">${reply}</div>`;
+    const yueRow=box.querySelector(".ta-yue");
+    if(yueRow){
+      yueRow.style.cursor="pointer"; yueRow.title="點擊發音";
+      yueRow.onclick=()=>speak(yueRow.textContent.replace("粤文","").trim());
+    }
+  }catch(err){
+    const msg=String(err&&err.message||err);
+    box.innerHTML=`<div class="ta-row" style="color:var(--bad)">✖ ${/Failed to fetch|NetworkError/i.test(msg)?"連接失敗（網絡或 CORS）":msg}</div>`;
+  }finally{
+    btn.disabled=false; btn.textContent="🌐 問 AI 老師地道講法";
+  }
+}
 
 /* ---------- AI 陪練 ---------- */
 const AI_SYSTEM_PROMPT = "你係一位資深粵語（廣東話）老師，專幫普通話母語者學粵語。規則：1) 用繁體中文回覆；2) 涉及粵語發音時附粵拼 Jyutping；3) 糾正用戶粵語錯誤時，先指出錯處，再畀正確講法（粤文＋粤拼＋普通話對照）；4) 解釋淺白，例句貼近廣東生活同政企通信運維（裝機、報障、割接、交維、客戶溝通）場景；5) 用戶打普通話嗰陣，答返地道粵語講法；6) 用戶想練嘅時候，扮演對手角色（例如報障客戶）同佢傾。";
