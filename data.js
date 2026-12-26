@@ -32,6 +32,28 @@ const DATA = [
  {y:"傾多陣先囉",j:"king1 do1 zan6 sin1 lo3",m:"再多聊一會兒吧",lv:3},
  {y:"得閒敘吓舊",j:"dak1 haan4 zeoi6 haa5 gau6",m:"找時間敘敘舊",lv:3}
 ]},
+{id:"intro", tab:"daily", name:"自我介紹", items:[
+ {y:"你好，我係阿明",j:"nei5 hou2, ngo5 hai6 aa3 ming4",m:"你好，我是阿明",lv:1},
+ {y:"我叫阿明",j:"ngo5 giu3 aa3 ming4",m:"我叫阿明",lv:1},
+ {y:"我姓陳",j:"ngo5 sing3 can4",m:"我姓陳",lv:1},
+ {y:"你貴姓呀？",j:"nei5 gwai3 sing3 aa3",m:"您貴姓？",lv:2},
+ {y:"我嚟自廣州",j:"ngo5 lai4 zi6 Gwong2 zau1",m:"我來自廣州",lv:2},
+ {y:"你係邊度人？",j:"nei5 hai6 bin1 dou6 jan4",m:"你是哪裡人？",lv:2},
+ {y:"我喺電信公司返工",j:"ngo5 hai2 din6 sin6 gung1 si1 faan1 gung1",m:"我在電信公司上班",lv:2},
+ {y:"我做工程嘅",j:"ngo5 zou6 gung1 cing4 ge3",m:"我是做工程的",lv:2},
+ {y:"做邊行？",j:"zau6 bin1 hong4",m:"幹哪一行？",n:"傾偈必備：問對方職業",lv:3},
+ {y:"初次見面",j:"cyu1 ci3 gin6 min6",m:"初次見面",lv:2},
+ {y:"好高興認識你",j:"hou2 gou1 hing3 jing6 sik1 nei5",m:"很高興認識你",lv:2},
+ {y:"好高興見到你",j:"hou2 gou1 hing3 gin3 dou3 nei5",m:"很高興見到你",lv:1},
+ {y:"叫我阿明就得",j:"giu3 ngo5 aa3 ming4 zau6 dak1",m:"叫我阿明就行",lv:2},
+ {y:"呢位係我同事",j:"ni1 wai2 hai6 ngo5 tung4 si1",m:"這位是我同事",lv:2},
+ {y:"佢係我老細",j:"keoi5 hai6 ngo5 lou5 sai3",m:"他是我老闆",lv:3},
+ {y:"加個微信吖",j:"gaa1 go3 wei1 seon6 aa1",m:"加個微信吧",lv:2},
+ {y:"你個電話幾多號？",j:"nei5 go3 din6 waa2 gei2 do1 hou4",m:"你電話多少號？",lv:2},
+ {y:"得閒搵我傾",j:"dak1 haan4 wan2 ngo5 king1",m:"有空找我聊",lv:2},
+ {y:"下次見",j:"haa6 ci3 gin3",m:"下次見",lv:1},
+ {y:"係咁多先",j:"hai6 gam3 do1 sin1",m:"先說這麼多",n:"自我介紹收尾用",lv:3}
+]},
 {id:"market", tab:"daily", name:"買菜購物", items:[
  {y:"買餸",j:"maai5 sung3",m:"買菜",n:"「餸」指佐餐的菜",lv:1},
  {y:"呢個／嗰個",j:"ni1 go3 / go2 go3",m:"這個／那個",n:"買嘢指嘢必備",lv:1},
@@ -1982,7 +2004,12 @@ const EXAMPLES={
 "pmhw|上架／下架":{y:"呢批設備聽日上架，舊嗰啲下架退庫。",j:"ni1 bai1 sit3 bei6 ting1 jat6 soeng5 gaa2, gau6 go2 di1 haa6 gaa2 teoi3 fu3.",m:"這批設備明天上架，舊的那些下架退庫。"},
 "pmsw|系統上線":{y:"新系統揀週末上綫，影響最小。",j:"san1 hai6 tung2 gaan2 zau1 mut6 soeng5 sin3, jing2 hoeng3 zeoi3 siu2.",m:"新系統選週末上線，影響最小。"},
 "pmsw|變更審批":{y:"配置改動要走變更審批，唔好直接改。",j:"pui3 git3 goi2 dung6 jiu3 zau2 bin3 gung1 sam2 pai1, m4 hou2 zik6 zip3 goi2.",m:"配置改動要走變更審批，不要直接改。"},
-"pmsw|數據備份":{y:"上綫之前，數據備份做咗先。",j:"soeng5 sin3 zi1 cin4, sou3 geoi3 bui6 fun6 zou6 zo2 sin1.",m:"上線之前，先把數據備份做好。"}
+"pmsw|數據備份":{y:"上綫之前，數據備份做咗先。",j:"soeng5 sin3 zi1 cin4, sou3 geoi3 bui6 fun6 zou6 zo2 sin1.",m:"上線之前，先把數據備份做好。"},
+"intro|你好，我係阿明":{y:"你好，我係阿明，做IT嘅。",j:"nei5 hou2, ngo5 hai6 aa3 ming4, zou6 IT ge3.",m:"你好，我是阿明，做 IT 的。"},
+"intro|我姓陳":{y:"你好，我姓陳，叫我阿陳就得。",j:"nei5 hou2, ngo5 sing3 can4, giu3 ngo5 aa3 can4 zau6 dak1.",m:"你好，我姓陳，叫我陳先生就行。"},
+"intro|我喺電信公司返工":{y:"我喺電信公司返工，做交維呢行。",j:"ngo5 hai2 din6 sin6 gung1 si1 faan1 gung1, zau6 gaau1 wai4 ni1 hong4.",m:"我在電信公司上班，做交維這一行。"},
+"intro|呢位係我同事":{y:"呢位係我同事阿強，做項目嘅。",j:"ni1 wai2 hai6 ngo5 tung4 si1 aa3 koeng4, zau6 hong6 min6 ge3.",m:"這位是我同事阿強，做項目的。"},
+"intro|做邊行？":{y:"你做邊行？我喺運營商做。",j:"nei5 zau6 bin1 hong4? ngo5 hai2 wan6 jing4 soeng1 zau6.",m:"你幹哪行？我在運營商做。"}
 };
 
 /* 第二例句：同一個詞唔同語境，輪換出現加強記憶 */

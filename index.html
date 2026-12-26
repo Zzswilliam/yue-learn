@@ -281,6 +281,61 @@
   .ta-yue{font-size:19px; font-weight:800; color:var(--teal-dark); cursor:pointer;}
   .ta-loading{color:var(--faint); font-size:13px; padding:6px 0;}
   .tp-mm-note{font-size:12px; color:var(--sub);}
+  /* 課程樹 */
+  #courseArea{display:none;}
+  .cs-stage{
+    font-size:14px; font-weight:800; color:var(--teal-dark); margin:18px 0 10px;
+    padding-left:12px; border-left:4px solid var(--teal); letter-spacing:1px;
+  }
+  .cs-node{
+    display:flex; align-items:center; gap:14px; background:var(--card);
+    border:1px solid var(--line); border-radius:14px; padding:12px 16px;
+    margin-bottom:8px; cursor:pointer; transition:.15s; box-shadow:var(--sh-sm);
+  }
+  .cs-node:hover{transform:translateX(4px); border-color:var(--teal-line); box-shadow:var(--sh-md);}
+  .cs-node.locked{cursor:default; opacity:.55; background:var(--bg);}
+  .cs-node.locked:hover{transform:none; border-color:var(--line); box-shadow:var(--sh-sm);}
+  .cs-node.special{background:var(--orange-soft); border-color:#fdba74;}
+  .cs-idx{
+    width:36px; height:36px; border-radius:50%; flex:none;
+    background:var(--teal); color:#fff; font-weight:800; font-size:15px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cs-node.special .cs-idx{background:var(--orange);}
+  .cs-body{flex:1; min-width:0;}
+  .cs-name{font-size:15.5px; font-weight:700;}
+  .cs-meta{font-size:12px; color:var(--sub); margin-top:2px;}
+  .cs-bar{height:5px; background:#e8eeed; border-radius:999px; margin-top:6px; overflow:hidden; max-width:220px;}
+  .cs-bar i{display:block; height:100%; background:linear-gradient(90deg,var(--teal),#2dd4bf); border-radius:999px; transition:.3s;}
+  .cs-state{font-size:18px; flex:none;}
+  .cs-node.done .cs-idx{background:var(--ok);}
+  /* 語法精講 */
+  .gg-item{
+    background:var(--bg); border:1px solid var(--line); border-radius:12px;
+    margin:8px 0; overflow:hidden;
+  }
+  .gg-item summary{
+    padding:11px 16px; cursor:pointer; font-size:14.5px; list-style:none;
+    display:flex; align-items:center; gap:10px; user-select:none;
+  }
+  .gg-item summary::-webkit-details-marker{display:none;}
+  .gg-item summary::after{content:"▾"; margin-left:auto; color:var(--faint); transition:.2s;}
+  .gg-item[open] summary::after{transform:rotate(180deg);}
+  .gg-item summary b{color:var(--teal-dark); font-size:16px; font-family:Consolas,"Microsoft JhengHei",monospace;}
+  .gg-rule{
+    padding:0 16px 6px; font-size:13.5px; color:var(--ink); line-height:1.7;
+  }
+  .gg-ex{
+    margin:0 12px 12px; background:var(--teal-soft); border-radius:10px; padding:4px 0;
+  }
+  .gg-ex .ge-row{
+    padding:8px 14px; cursor:pointer; border-bottom:1px dashed var(--teal-line);
+  }
+  .gg-ex .ge-row:last-child{border-bottom:none;}
+  .gg-ex .ge-row:hover{background:#cfeae5;}
+  .gg-ex .ge-yue{font-size:16px; font-weight:700;}
+  .gg-ex .ge-jyut{font-size:11px; color:var(--teal); font-family:Consolas,"Microsoft JhengHei",monospace;}
+  .gg-ex .ge-man{font-size:12.5px; color:var(--sub);}
   /* 語法填空 */
   #grammarArea{display:none;}
   .g-sent{font-size:19px; font-weight:800; margin:14px 0 18px; line-height:1.7;}
@@ -518,6 +573,7 @@
   <div class="tabs" id="tabs">
     <button data-tab="daily" class="on">🏠 日常</button>
     <button data-tab="work">💼 辦公</button>
+    <button data-tab="course">🗺 路線</button>
     <button data-tab="tone">🎵 聲調</button>
     <button data-tab="grammar">🧩 語法</button>
     <button data-tab="trans">🔄 翻譯</button>
@@ -665,7 +721,20 @@
     </div>
   </div>
 
+  <div id="courseArea">
+    <div class="tone-sec">
+      <h3>🗺 學習路線</h3>
+      <div class="desc">參考中大粵語課程嘅教學順序，由淺入深分四個階段。<b>上一站掌握度達 40% 自動解鎖下一站</b>（掌握＝閃卡／測驗答「識得」），撳開始入去該站詞卡學。撳 🔊 專項站去聲調／語法／對話練習。</div>
+      <div id="courseList"></div>
+    </div>
+  </div>
+
   <div id="grammarArea">
+    <div class="tone-sec">
+      <h3>語法精講（先睇懂，再去填空）</h3>
+      <div class="desc">粵語同普通話最大嘅分別就係呢啲<b>句式標記</b>：識詞彙唔等於識講，呢 12 條係骨架。撳開每條睇規則同例句（例句可點讀），再去下面填空操練。</div>
+      <div id="ggList"></div>
+    </div>
     <div class="tone-sec">
       <h3>句式標記填空（由識詞到識用）</h3>
       <div class="desc">粵語嘅靈魂係句尾標記：<b>咗</b>（完成）、<b>緊</b>（正在）、<b>過</b>（曾經）、<b>晒</b>（全部）、<b>埋</b>（連同）、<b>先</b>（句尾＝先做），同語氣詞 <b>喎／啩／咯／咋／添</b>。識詞彙唔等於識用——填吓呢啲空，先真正掌握。答錯嘅題會自動回爐再出。</div>
@@ -1783,7 +1852,7 @@ $("#btnWrong").onclick=()=>{
   document.querySelectorAll("#lvbar button").forEach(x=>x.className="");
   const lvAll=document.querySelector('#lvbar button[data-lv="all"]');
   if(lvAll) lvAll.className="on";
-  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="grammar"||curTab==="trans") ? "daily" : curTab;
+  curTab = (curTab==="tone"||curTab==="dialog"||curTab==="grammar"||curTab==="trans"||curTab==="course") ? "daily" : curTab;
   if(curTab==="daily"||curTab==="work"||curTab==="fav"){ /* 保持 */ }
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   const tb=document.querySelector('#tabs button[data-tab="daily"]'); if(tb) tb.className="on";
@@ -1802,16 +1871,147 @@ $("#exitWrong").onclick=()=>{
   renderChips(); renderGrid();
 };
 
+/* ---------- 課程樹（參考中大粵語課程教學順序） ---------- */
+const COURSE=[
+ {stage:"① 生活基本功",cats:["greet","intro","address","money","quant","market","food","food2","time","date","traffic","traffic2","home","body","clothes","verbs","adj","mood"]},
+ {stage:"② 溝通日常",cats:["chat","qphrase","phone","family","relatives","nature","fun","clinic","hospital","hair","housing","school","timeadv","season","phone2"]},
+ {stage:"③ 工作實戰",cats:["visit","fault","talk","internal","wechat","office","project","pmhw","pmsw","pmpm","telecom","telecom2","complaint"]},
+ {stage:"④ 地道高手",cats:["filler","grammar","slang","slang2","slang3","jargon"]}
+];
+const COURSE_SPECIAL=[
+ {before:"① 生活基本功", icon:"🎵", label:"聲調地基", desc:"九聲六調例字＋調辨練習（學詞之前搞掂佢）", tab:"tone"},
+ {before:"② 溝通日常", icon:"🧩", label:"語法精講", desc:"12 條句式標記講解＋填空操練", tab:"grammar"},
+ {before:"③ 工作實戰", icon:"💬", label:"情景對話", desc:"6 段真人場景對話＋填空練習", tab:"dialog"}
+];
+let catMap=null;
+function getCatMap(){
+  if(catMap) return catMap;
+  catMap={};
+  DATA.forEach(c=>{ catMap[c.id]=c; });
+  return catMap;
+}
+function catMastery(cat){
+  let total=cat.items.length, got=0;
+  cat.items.forEach(it=>{ const s=srs[cat.id+"|"+it.y]; if(s&&s.box>=1) got++; });
+  return {total,got,pct:total?Math.round(got/total*100):0};
+}
+function renderCourse(){
+  const map=getCatMap();
+  const box=$("#courseList");
+  const chain={};
+  let lastPct=null;
+  let idx=0;
+  let html="";
+  COURSE.forEach(s=>{
+    const sp=COURSE_SPECIAL.find(x=>x.before===s.stage);
+    if(sp){
+      html+=`<div class="cs-node special sp" data-tab="${sp.tab}">
+        <div class="cs-idx">${sp.icon}</div>
+        <div class="cs-body">
+          <div class="cs-name">${sp.label}</div>
+          <div class="cs-meta">${sp.desc}</div>
+        </div>
+        <div class="cs-state">➜</div>
+      </div>`;
+    }
+    html+=`<div class="cs-stage">${s.stage}</div>`;
+    s.cats.forEach(id=>{
+      const cat=map[id];
+      if(!cat) return;
+      const m=catMastery(cat);
+      const unlocked = lastPct===null || lastPct>=40;
+      chain[id]=m.pct;
+      lastPct=m.pct;
+      idx++;
+      const st = m.pct>=80 ? "done" : (unlocked?"open":"locked");
+      const icon = m.pct>=80 ? "✅" : (unlocked?"▶":"🔒");
+      const meta = unlocked
+        ? `${m.total} 詞 · 掌握 ${m.got}/${m.total}`
+        : `上一站掌握度 40% 先解鎖`;
+      html+=`<div class="cs-node ${st}" data-cat="${id}">
+        <div class="cs-idx">${idx}</div>
+        <div class="cs-body">
+          <div class="cs-name">${cat.name}</div>
+          <div class="cs-meta">${meta}</div>
+          <div class="cs-bar"><i style="width:${m.pct}%"></i></div>
+        </div>
+        <div class="cs-state">${icon}</div>
+      </div>`;
+    });
+  });
+  box.innerHTML=html;
+  box.querySelectorAll(".cs-node.sp").forEach(el=>{
+    el.onclick=()=>{ document.querySelector(`#tabs button[data-tab="${el.dataset.tab}"]`).click(); };
+  });
+  box.querySelectorAll(".cs-node[data-cat]").forEach(el=>{
+    if(el.classList.contains("locked")) return;
+    el.onclick=()=>gotoCat(el.dataset.cat);
+  });
+}
+function gotoCat(id){
+  const cat=getCatMap()[id];
+  if(!cat) return;
+  curTab=cat.tab; curCat=id; wrongOnly=false;
+  document.querySelectorAll("#tabs button").forEach(x=>x.className="");
+  const tb=document.querySelector(`#tabs button[data-tab="${cat.tab}"]`);
+  if(tb) tb.className="on";
+  $("#mainArea").style.display="block";
+  $("#toneArea").style.display="none";
+  $("#grammarArea").style.display="none";
+  $("#courseArea").style.display="none";
+  $("#transArea").style.display="none";
+  $("#dialogArea").style.display="none";
+  $("#dailyArea").style.display="none";
+  document.querySelector(".lvbar").style.display="flex";
+  document.querySelector(".toolbar").style.display="flex";
+  setMode("browse");
+  renderChips(); renderGrid();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------- 語法精講 ---------- */
+const GRAMMAR_GUIDE=[
+ {t:"咗",j:"zo2",name:"完成體",rule:"放動詞後面，＝普通話「了（做完）」。粵語唔放句尾，係黐住個動詞。",ex:[["食咗飯未？","sik6 zo2 faan6 mei6?","吃了飯沒有？"],["搞掂咗喇。","gaau2 dim6 zo2 laa3.","搞定了。"]]},
+ {t:"緊",j:"gan2",name:"進行體",rule:"動詞＋緊＝正在。普通話「正在打電話」＝「打緊電話」。",ex:[["佢而家開緊會。","keoi5 ji4 gaa1 hoi1 gan2 wui2.","他現在正在開會。"],["外面落緊雨。","ngoi6 min6 lok6 gan2 jyu5.","外面正在下雨。"]]},
+ {t:"過",j:"gwo3",name:"經歷體",rule:"動詞＋過＝曾經做過。同普通話「去過」一樣，但粵語重常用。",ex:[["我去過北京。","ngo5 heoi3 gwo3 bak1 ging1.","我去過北京。"],["呢間嘢我食過。","ni1 gaan1 je5 ngo5 sik6 gwo3.","這家我吃過。"]]},
+ {t:"晒",j:"saai3",name:"全部・徹底",rule:"動詞＋晒＝全部做完／徹底。普通話冇對應詞，要用「全／光」。",ex:[["食晒佢！","sik6 saai3 keoi5!","把它全吃完！"],["做晒啲功課。","zou6 saai3 di1 gung1 fo3.","把作業全做完了。"]]},
+ {t:"埋",j:"maai4",name:"連同・也一起",rule:"動詞＋埋＝連這個也一起。最經典引申：埋單（連賬一起結）。",ex:[["佢嚟埋，人就齊喇。","keoi5 lai4 maai4, jan4 zau6 cai4 laa3.","他也來了，人就齊了。"],["等我埋單。","dang2 ngo5 maai4 daan1.","讓我來結賬。"]]},
+ {t:"先",j:"sin1",name:"句尾「先」",rule:"普通話「你先走」，粵語將「先」搬去句尾：「你行先」。語序係最大陷阱！",ex:[["你食飯先。","nei5 sik6 faan6 sin1.","你先吃飯。"],["慢啲先，唔使急。","maan6 di1 sin1, m4 sai2 gap1.","先慢點，不用急。"]]},
+ {t:"返",j:"faan1",name:"回復・重新",rule:"動詞＋返＝恢復原狀／做回。開返着＝重新打開；打返畀你＝回電給你。",ex:[["熄咗，開返佢。","sik1 zo2, hoi1 faan1 keoi5.","關了，把它重新打開。"],["陣間打返畀你。","zan6 gaan1 daa2 faan1 bei2 nei5.","待會回電話給你。"]]},
+ {t:"唔／冇／未",j:"m4 / mou5 / mei6",name:"三兄弟否定",rule:"唔＝不（否定動作）；冇＝沒有（否定擁有）；未＝還沒（否定完成）。用錯即刻露馅。",ex:[["我唔去。","ngo5 m4 heoi3.","我不去。"],["我冇錢。","ngo5 mou5 cin2.","我沒有錢。"],["我未食飯。","ngo5 mei6 sik6 faan6.","我還沒吃飯。"]]},
+ {t:"俾＋物＋人",j:"bei2",name:"雙賓語序",rule:"普通話「給我水」，粵語「俾水我」——物在前、人在後。正字係「俾／畀」。",ex:[["俾支水我。","bei2 zi1 seoi2 ngo5.","給我瓶水。"],["俾張凳我坐先。","bei2 zoeng1 dang3 ngo5 co5 sin1.","先給個凳子我坐。"]]},
+ {t:"形容詞＋過",j:"...gwo3",name:"比較句",rule:"A 高過 B＝A 比 B 高。唔使「比」，直接「過」。",ex:[["佢高過我。","keoi5 gou1 gwo3 ngo5.","他比我高。"],["呢個貴過嗰個。","ni1 go3 gwai3 gwo3 go2 go3.","這個比那個貴。"]]},
+ {t:"A唔A",j:"",name:"正反問句",rule:"得唔得？好唔好？去唔去？——重疊動詞／形容詞正反問，唔使「嗎」。",ex:[["今晚去唔去？","gam1 maan5 heoi3 m4 heoi3?","今晚去不去？"],["呢件好唔好睇？","ni1 gin6 hou2 m4 hou2 tai2?","這件好不好看？"]]},
+ {t:"句末助詞",j:"喎/啩/咯/咋/添",name:"語氣密碼",rule:"喎＝新得知（原來咁貴喎）；啩＝猜測（係啩）；咯＝就這樣（算咯）；咋＝才那麼多（兩蚊咋）；添＝還要多（食多個添）。",ex:[["原來佢識講粵語喎！","jyun4 loi4 keoi5 sik1 gong2 jyut6 jyu5 wo3!","原來他會講粵語哦！"],["聽日會落雨啩？","ting1 jat6 wui5 lok6 jyu5 gwa3?","明天會下雨吧？"]]}
+];
+function renderGrammarGuide(){
+  const box=$("#ggList");
+  if(box.dataset.done) return;
+  box.dataset.done="1";
+  box.innerHTML=GRAMMAR_GUIDE.map(g=>`
+    <details class="gg-item">
+      <summary><b>${g.t}${g.j?" "+g.j:""}</b><span>${g.name}</span></summary>
+      <div class="gg-rule">${g.rule}</div>
+      <div class="gg-ex">
+        ${g.ex.map((e,i)=>`<div class="ge-row" data-y="${e[0]}"><div class="ge-yue">${e[0]}</div><div class="ge-jyut">${e[1]}</div><div class="ge-man">${e[2]}</div></div>`).join("")}
+      </div>
+    </details>`).join("");
+  box.querySelectorAll(".ge-row").forEach(el=>{
+    el.onclick=()=>speak(el.dataset.y,.75);
+  });
+}
+
 /* ---------- 頁籤 ---------- */
 $("#tabs").addEventListener("click",e=>{
   const b=e.target.closest("button[data-tab]"); if(!b) return;
   curTab=b.dataset.tab; curCat="all"; wrongOnly=false;
   document.querySelectorAll("#tabs button").forEach(x=>x.className="");
   b.className="on";
-  const special = curTab==="dialog"||curTab==="tone"||curTab==="grammar"||curTab==="trans";
+  const special = curTab==="dialog"||curTab==="tone"||curTab==="grammar"||curTab==="trans"||curTab==="course";
   $("#mainArea").style.display = special?"none":"block";
   $("#toneArea").style.display = curTab==="tone"?"block":"none";
   $("#grammarArea").style.display = curTab==="grammar"?"block":"none";
+  $("#courseArea").style.display = curTab==="course"?"block":"none";
   $("#transArea").style.display = curTab==="trans"?"block":"none";
   $("#dialogArea").style.display = curTab==="dialog"?"block":"none";
   $("#dailyArea").style.display="none";
@@ -1820,7 +2020,8 @@ $("#tabs").addEventListener("click",e=>{
   if(special){
     if(mode!=="browse") setMode("browse");
     if(curTab==="tone") initTone();
-    if(curTab==="grammar") startGrammar();
+    if(curTab==="grammar"){ renderGrammarGuide(); startGrammar(); }
+    if(curTab==="course") renderCourse();
     if(curTab==="trans"){ const inp=$("#trInput"); if(inp) setTimeout(()=>inp.focus(),200); }
     if(curTab==="dialog") renderDialogs();
   }
