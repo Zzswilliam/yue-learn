@@ -383,6 +383,9 @@
   table.tone-tbl th{font-size:11.5px; color:var(--faint); border-bottom:2px solid var(--line); padding:6px 8px; text-align:left; letter-spacing:1px;}
   table.tone-tbl td{border-bottom:1px solid var(--line); padding:9px 8px; vertical-align:middle;}
   table.tone-tbl tr:last-child td{border-bottom:none;}
+  .tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .tbl-wrap table.tone-tbl{min-width:560px;}
+  .tt-feel{display:block; font-size:11px; color:var(--faint); margin-top:1px;}
   .pitch{width:40px; height:44px; display:inline-block;}
   .vt-item{
     border:1px solid var(--line); border-radius:12px; padding:10px 16px;
@@ -588,15 +591,11 @@
     </div>
 
     <div class="tone-sec">
-      <h3>② 用普通話做橋（遷移對照）</h3>
-      <div class="desc">你已經識普通話，六個調入面有四個可以「借」普通話嘅語感嚟學。調 5 同 6 普通話冇，要靠多聽重新建立。</div>
-      <table class="tone-tbl" id="toneBridge"></table>
-    </div>
-
-    <div class="tone-sec">
-      <h3>③ 六聲例字表（對住走勢圖聽）</h3>
-      <div class="desc">每行中間嗰支橙色箭嘴係<b>調值走勢圖</b>：越高代表音越高，箭嘴方向就係你把聲要行嘅方向。㩒例字聽發音，同時諗住支箭嘴。</div>
-      <table class="tone-tbl" id="toneTBL"></table>
+      <h3>② 六聲總表（用普通話做橋，對住走勢圖聽）</h3>
+      <div class="desc">橙色箭嘴係<b>調值走勢圖</b>：越高代表音越高，箭嘴方向就係你把聲要行嘅方向。你已識普通話，六調有四個可以「借」普通話語感（普通話近似欄），調 5、6 普通話冇，要靠多聽重新建立。㩒例字聽發音，同時諗住支箭嘴。</div>
+      <div class="tbl-wrap">
+        <table class="tone-tbl" id="toneTBL"></table>
+      </div>
       <div class="dlg-ctrl" style="margin-top:12px">
         <button id="btnSiSeries">▶ 詩・史・試・時・市・事 順序連讀</button>
         <button id="btnFuSeries">▶ 夫・苦・富・扶・婦・父 順序連讀</button>
@@ -604,7 +603,7 @@
     </div>
 
     <div class="tone-sec">
-      <h3>④ 最易撈亂嘅調對（2選1 快練）</h3>
+      <h3>③ 最易撈亂嘅調對（2選1 快練）</h3>
       <div class="desc">聽辨訓練嘅科學方法：由最易混淆嘅「最小對比」練起。㩒一組開始，聽到邊個字就㩒邊個，6 題一輪。練到一組全對先去下一組。</div>
       <div class="drill" id="tonePairs" style="margin-bottom:10px"></div>
       <div id="toneDrillStat"></div>
@@ -616,13 +615,13 @@
     </div>
 
     <div class="tone-sec">
-      <h3>⑤ 調辨練習（升級打怪：3選1 → 6選1）</h3>
+      <h3>④ 調辨練習（升級打怪：3選1 → 6選1）</h3>
       <div class="desc">調對練熟之後，逐步加難：中級 3 個字入面揀，高級成組 6 個字入面揀。都係 6 題一輪，全對先算過關。</div>
       <div class="drill" id="toneLevels" style="margin-bottom:10px"></div>
     </div>
 
     <div class="tone-sec">
-      <h3>⑥ 入聲（-p / -t / -k）</h3>
+      <h3>⑤ 入聲（-p / -t / -k）</h3>
       <div class="desc">粵語保留咗古漢語嘅入聲，普通話已經冇咗（古入聲字散進四聲）。收尾動作：-p 雙唇合埋（十）、-t 舌尖抵牙（一）、-k 喉頭收住（六），發音<b>短促有力，一吓收埋</b>。對住鏡㩒嚟聽，個嘴形做埋更易學。</div>
       <div class="tone-cell">
         <span class="tc" data-s="一">一<small>jat1 (-t)</small></span>
@@ -639,13 +638,13 @@
     </div>
 
     <div class="tone-sec">
-      <h3>⑦ 口語變調（詞尾變調，聽慣先識）</h3>
+      <h3>⑥ 口語變調（詞尾變調，聽慣先識）</h3>
       <div class="desc">日常講嘢嗰陣，好多詞嘅<b>最後一個字</b>會唔照本調讀，變咗高平（1）或高升（2），冇規則可推，要整個詞咁記——好似英文重音咁。最經典嘅對比：<b>「牛奶」個「奶」變 naai1，但「奶茶」個「奶」讀返本調 naai5</b>。㩒啲詞聽，感受下「變咗」同「冇變」嘅分別。</div>
       <div id="varToneList"></div>
     </div>
 
     <div class="tone-sec">
-      <h3>⑧ 粵拼速覽（睇得明啲數字後面嘅嘢）</h3>
+      <h3>⑦ 粵拼速覽（睇得明啲數字後面嘅嘢）</h3>
       <div class="desc">聲母 19 個，㩒聽下發音。同普通話拼音最大嘅分別睇下面幾條。</div>
       <div class="tone-cell" id="initList" style="margin-bottom:12px"></div>
       <div id="pinyinDiff"></div>
@@ -1119,10 +1118,8 @@ function bindTC(){
 function initTone(){
   if($("#tonePairs").dataset.done){ bindTC(); return; }
   $("#tonePairs").dataset.done="1";
-  $("#toneBridge").innerHTML=`<tr><th>調</th><th>走勢</th><th>普通話橋（借語感）</th><th>例字（點讀）</th></tr>`+
-    TONE_INFO.map(t=>`<tr><td><b>${t.no}</b> ${t.name}</td><td style="text-align:center">${pitchSVG(t.pitch)}<br><small class="tone-pitch">${t.val}</small></td><td>${t.pth}</td><td><div class="tone-cell">${t.ex.map(e=>toneChar(e[0],e[1])).join("")}</div></td></tr>`).join("");
-  $("#toneTBL").innerHTML=`<tr><th>調號</th><th>走勢圖</th><th>調值</th><th>感覺</th><th>例字（點讀）</th></tr>`+
-    TONE_INFO.map(t=>`<tr><td><b>${t.no}</b></td><td style="text-align:center">${pitchSVG(t.pitch)}</td><td class="tone-pitch">${t.val}</td><td>${t.feel}</td><td><div class="tone-cell">${t.ex.map(e=>toneChar(e[0],e[1])).join("")}</div></td></tr>`).join("");
+  $("#toneTBL").innerHTML=`<tr><th>調</th><th>走勢</th><th>普通話近似（做橋）</th><th>例字（點讀）</th></tr>`+
+    TONE_INFO.map(t=>`<tr><td><b>${t.no}</b> ${t.name}<br><small class="tt-feel">${t.feel}</small></td><td style="text-align:center">${pitchSVG(t.pitch)}<br><small class="tone-pitch">${t.val}</small></td><td>${t.pth}</td><td><div class="tone-cell">${t.ex.map(e=>toneChar(e[0],e[1])).join("")}</div></td></tr>`).join("");
   bindTC();
   $("#btnSiSeries").onclick=()=>speakQueue(SI_CHARS);
   $("#btnFuSeries").onclick=()=>speakQueue(FU_CHARS);

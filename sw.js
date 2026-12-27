@@ -1,4 +1,4 @@
-const CACHE_NAME = "yue-learn-v14";
+const CACHE_NAME = "yue-learn-v15";
 const ASSETS = [
   "./",
   "./index.html",
